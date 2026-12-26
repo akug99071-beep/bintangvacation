@@ -1,10 +1,30 @@
 import OpenAI from 'openai';
 import { env } from '../config/env';
 
-// Initialize OpenAI client
-const openai = new OpenAI({
-    apiKey: env.OPENAI_API_KEY,
-});
+// OpenAI client is optional and created lazily so the app can start
+// without OPENAI_API_KEY configured.
+let openaiClient: OpenAI | null = null;
+
+export class OpenAINotConfiguredError extends Error {
+    statusCode = 503;
+
+    constructor() {
+        super('Fitur AI belum dikonfigurasi. OPENAI_API_KEY belum diatur.');
+        this.name = 'OpenAINotConfiguredError';
+    }
+}
+
+function getOpenAIClient(): OpenAI {
+    if (!env.OPENAI_API_KEY) {
+        throw new OpenAINotConfiguredError();
+    }
+    if (!openaiClient) {
+        openaiClient = new OpenAI({
+            apiKey: env.OPENAI_API_KEY,
+        });
+    }
+    return openaiClient;
+}
 
 interface GenerateBlogParams {
     destination: string;
@@ -62,7 +82,7 @@ Pastikan konten original, informatif, dan engaging!
 `;
 
         try {
-            const completion = await openai.chat.completions.create({
+            const completion = await getOpenAIClient().chat.completions.create({
                 model: 'gpt-4o-mini', // atau 'gpt-3.5-turbo' untuk lebih murah
                 messages: [
                     {
