@@ -1,0 +1,217 @@
+### Bintang Vacation - Tour Plans API Tests
+
+@baseUrl = http://localhost:3000
+@accessToken = YOUR_ACCESS_TOKEN_HERE
+@tourPlanId = YOUR_TOUR_PLAN_ID_HERE
+@dayId = YOUR_DAY_ID_HERE
+@activityId = YOUR_ACTIVITY_ID_HERE
+@shareToken = YOUR_SHARE_TOKEN_HERE
+
+### 1. Create tour plan
+POST {{baseUrl}}/api/tour-plans
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "tripName": "Bali Adventure 2026",
+  "destination": "Bali",
+  "startDate": "2026-10-15",
+  "endDate": "2026-10-20"
+}
+
+### 2. Get all user's tour plans
+GET {{baseUrl}}/api/tour-plans
+Authorization: Bearer {{accessToken}}
+
+### 3. Get specific tour plan
+GET {{baseUrl}}/api/tour-plans/{{tourPlanId}}
+Authorization: Bearer {{accessToken}}
+
+### 4. Add activity to day
+POST {{baseUrl}}/api/tour-plans/activities
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "dayId": "{{dayId}}",
+  "activityName": "Visit Tanah Lot Temple",
+  "time": "09:00",
+  "location": "Tanah Lot, Tabanan",
+  "notes": "Bring camera for sunset"
+}
+
+### 5. Reorder activity
+PUT {{baseUrl}}/api/tour-plans/activities/{{activityId}}/reorder
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "newOrderIndex": 0
+}
+
+### 6. Delete activity
+DELETE {{baseUrl}}/api/tour-plans/activities/{{activityId}}
+Authorization: Bearer {{accessToken}}
+
+### 7. Share tour plan
+POST {{baseUrl}}/api/tour-plans/{{tourPlanId}}/share
+Authorization: Bearer {{accessToken}}
+
+### 8. Get tour plan via shareable link (public)
+GET {{baseUrl}}/api/tour-plans/shared/{{shareToken}}
+
+### 9. Copy tour plan to account
+POST {{baseUrl}}/api/tour-plans/shared/{{shareToken}}/copy
+Authorization: Bearer {{accessToken}}
+
+### Test Cases
+
+### TC1: Create plan with invalid date range (should fail 400)
+POST {{baseUrl}}/api/tour-plans
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "tripName": "Invalid Trip",
+  "destination": "Jakarta",
+  "startDate": "2026-10-20",
+  "endDate": "2026-10-15"
+}
+
+### TC2: Create plan exceeding 365 days (should fail 400)
+POST {{baseUrl}}/api/tour-plans
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "tripName": "Very Long Trip",
+  "destination": "World Tour",
+  "startDate": "2026-10-01",
+  "endDate": "2028-10-01"
+}
+
+### TC3: Create without authentication (should fail 401)
+POST {{baseUrl}}/api/tour-plans
+Content-Type: application/json
+
+{
+  "tripName": "Test Trip",
+  "destination": "Bali",
+  "startDate": "2026-10-15",
+  "endDate": "2026-10-20"
+}
+
+### TC4: Add activity with invalid time format (should fail 400)
+POST {{baseUrl}}/api/tour-plans/activities
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "dayId": "{{dayId}}",
+  "activityName": "Test Activity",
+  "time": "25:99",
+  "location": "Test Location"
+}
+
+### TC5: Add activity to non-existent day (should fail 404)
+POST {{baseUrl}}/api/tour-plans/activities
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "dayId": "00000000-0000-0000-0000-000000000000",
+  "activityName": "Test Activity",
+  "location": "Test Location"
+}
+
+### TC6: Get expired shareable link (should fail 404)
+GET {{baseUrl}}/api/tour-plans/shared/expired-token
+
+### TC7: Copy own tour plan
+POST {{baseUrl}}/api/tour-plans/shared/{{shareToken}}/copy
+Authorization: Bearer {{accessToken}}
+
+### TC8: Access other user's tour plan directly (should fail 403)
+GET {{baseUrl}}/api/tour-plans/OTHER_USER_PLAN_ID
+Authorization: Bearer {{accessToken}}
+
+### Complete Flow Test
+
+### Step 1: Create tour plan
+POST {{baseUrl}}/api/tour-plans
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "tripName": "Complete Flow Test",
+  "destination": "Bali",
+  "startDate": "2026-12-01",
+  "endDate": "2026-12-05"
+}
+
+### Step 2: Copy tour plan ID and first day ID from response
+
+### Step 3: Add multiple activities
+POST {{baseUrl}}/api/tour-plans/activities
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "dayId": "DAY_ID_FROM_STEP_1",
+  "activityName": "Breakfast at hotel",
+  "time": "08:00",
+  "location": "Hotel restaurant"
+}
+
+###
+POST {{baseUrl}}/api/tour-plans/activities
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "dayId": "DAY_ID_FROM_STEP_1",
+  "activityName": "Visit Ubud Monkey Forest",
+  "time": "10:00",
+  "location": "Ubud",
+  "notes": "Don't carry food or valuables"
+}
+
+###
+POST {{baseUrl}}/api/tour-plans/activities
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "dayId": "DAY_ID_FROM_STEP_1",
+  "activityName": "Lunch at local warung",
+  "time": "13:00",
+  "location": "Ubud center"
+}
+
+### Step 4: Get tour plan to see activities
+GET {{baseUrl}}/api/tour-plans/TOUR_PLAN_ID_FROM_STEP_1
+Authorization: Bearer {{accessToken}}
+
+### Step 5: Reorder an activity (move lunch to position 0)
+PUT {{baseUrl}}/api/tour-plans/activities/ACTIVITY_ID/reorder
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "newOrderIndex": 0
+}
+
+### Step 6: Share tour plan
+POST {{baseUrl}}/api/tour-plans/TOUR_PLAN_ID_FROM_STEP_1/share
+Authorization: Bearer {{accessToken}}
+
+### Step 7: Copy share token from response, then view it publicly
+GET {{baseUrl}}/api/tour-plans/shared/SHARE_TOKEN
+
+### Step 8: Delete an activity
+DELETE {{baseUrl}}/api/tour-plans/activities/ACTIVITY_ID
+Authorization: Bearer {{accessToken}}
+
+### Step 9: Verify final state
+GET {{baseUrl}}/api/tour-plans/TOUR_PLAN_ID_FROM_STEP_1
+Authorization: Bearer {{accessToken}}

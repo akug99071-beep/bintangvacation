@@ -1,0 +1,147 @@
+### Transport API Testing
+
+@baseUrl = http://localhost:3000/api
+@token = YOUR_JWT_TOKEN_HERE
+
+### 1. List all transports
+GET {{baseUrl}}/transports
+Content-Type: application/json
+
+### 2. List transports with filters
+GET {{baseUrl}}/transports?vehicleType=car_with_driver&minCapacity=5&page=1&limit=10
+Content-Type: application/json
+
+### 3. List transports by max daily rate
+GET {{baseUrl}}/transports?maxDailyRate=700000
+Content-Type: application/json
+
+### 4. Get transport details
+GET {{baseUrl}}/transports/TRANSPORT_ID_HERE
+Content-Type: application/json
+
+### 5. Check transport availability
+POST {{baseUrl}}/transports/TRANSPORT_ID_HERE/check-availability
+Content-Type: application/json
+
+{
+  "startDate": "2024-07-01",
+  "endDate": "2024-07-05"
+}
+
+### 6. Get available transports for date range
+POST {{baseUrl}}/transports/available
+Content-Type: application/json
+
+{
+  "startDate": "2024-07-01",
+  "endDate": "2024-07-05",
+  "vehicleType": "car_with_driver",
+  "minCapacity": 5
+}
+
+### 7. Calculate transport price (daily pricing)
+POST {{baseUrl}}/transports/TRANSPORT_ID_HERE/calculate-price
+Content-Type: application/json
+
+{
+  "startDate": "2024-07-01",
+  "endDate": "2024-07-05"
+}
+
+### 8. Calculate transport price (hourly pricing)
+POST {{baseUrl}}/transports/TRANSPORT_ID_HERE/calculate-price
+Content-Type: application/json
+
+{
+  "startDate": "2024-07-01T09:00:00Z",
+  "endDate": "2024-07-01T17:00:00Z",
+  "hours": 8
+}
+
+### 9. Book transport (requires authentication)
+POST {{baseUrl}}/transports/TRANSPORT_ID_HERE/book
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "startDate": "2024-07-01",
+  "endDate": "2024-07-05",
+  "pickupLocation": "Ngurah Rai Airport, Bali",
+  "dropoffLocation": "Hotel Seminyak Beach",
+  "contactPhone": "081234567890",
+  "contactEmail": "user@example.com",
+  "specialRequests": "Please arrive 15 minutes early"
+}
+
+### 10. Book transport with tour plan link
+POST {{baseUrl}}/transports/TRANSPORT_ID_HERE/book
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "startDate": "2024-07-01",
+  "endDate": "2024-07-05",
+  "tourPlanId": "TOUR_PLAN_ID_HERE",
+  "pickupLocation": "Hotel Ubud",
+  "dropoffLocation": "Tanah Lot Temple",
+  "contactPhone": "081234567890",
+  "contactEmail": "user@example.com"
+}
+
+### 11. Book hourly transport
+POST {{baseUrl}}/transports/TRANSPORT_ID_HERE/book
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "startDate": "2024-07-01T09:00:00Z",
+  "endDate": "2024-07-01T17:00:00Z",
+  "hours": 8,
+  "pickupLocation": "Hotel Jakarta",
+  "dropoffLocation": "Shopping Mall",
+  "contactPhone": "081234567890",
+  "contactEmail": "user@example.com",
+  "specialRequests": "Need child car seat"
+}
+
+### 12. Book airport transfer (fixed price)
+POST {{baseUrl}}/transports/TRANSPORT_ID_HERE/book
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "startDate": "2024-07-01T14:00:00Z",
+  "endDate": "2024-07-01T15:00:00Z",
+  "pickupLocation": "Soekarno-Hatta Airport Terminal 3",
+  "dropoffLocation": "Grand Indonesia Hotel",
+  "contactPhone": "081234567890",
+  "contactEmail": "user@example.com"
+}
+
+### Notes:
+# Vehicle Types:
+# - car_with_driver
+# - car_without_driver
+# - airport_transfer
+# - tourist_bus
+
+# Pricing Models:
+# - daily: Price per day (dailyRate field)
+# - hourly: Price per hour (hourlyRate field, requires hours parameter)
+# - fixed: Fixed price regardless of duration (dailyRate field)
+
+# Validation Rules:
+# - Start date must be at least 1 day in the future
+# - End date must be after start date
+# - Pickup and dropoff locations required (max 200 chars)
+# - Contact phone: 8-20 characters
+# - Contact email must be valid email format
+# - Special requests: optional, max 500 characters
+# - Hours required for hourly pricing model
+
+# Response includes:
+# - Booking reference (BV-YYYYMMDD-XXXX format)
+# - Total price calculation based on pricing model
+# - Booking status: pending_payment
+# - Transport details with photos
+# - Pickup/dropoff info stored in cancellation_reason field (temporary solution)

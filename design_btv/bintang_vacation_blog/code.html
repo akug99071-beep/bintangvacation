@@ -1,0 +1,735 @@
+<!DOCTYPE html><html lang="id" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bintang Vacation — Blog &amp; Panduan Perjalanan Jawa</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-navy': '#0F224A',
+        'brand-gold': '#C9A24D',
+        'brand-white': '#FFFFFF',
+        'gold-50': '#947221',
+        'gold-80': '#EBC168',
+        'gold-90': '#FFDF9F',
+        'gold-95': '#FFEFD4',
+        'light-primary': '#0F224A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D2F57',
+        'light-on-primary-container': '#DAE2FF',
+        'light-secondary': '#585E71',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DADFF5',
+        'light-on-secondary-container': '#151B2B',
+        'light-gold': '#795900',
+        'light-on-gold': '#FFFFFF',
+        'light-gold-container': '#FFDF9F',
+        'light-on-gold-container': '#261A00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF8FD',
+        'light-on-background': '#1B1B1E',
+        'light-surface': '#FBF8FD',
+        'light-surface-dim': '#DBD9DD',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F3F7',
+        'light-surface-container': '#EFEDF1',
+        'light-surface-container-high': '#E9E7EB',
+        'light-surface-container-highest': '#E4E2E6',
+        'light-on-surface': '#1B1B1E',
+        'light-surface-variant': '#E1E2EC',
+        'light-on-surface-variant': '#45464E',
+        'light-outline': '#75777F',
+        'light-outline-variant': '#C5C6D0',
+        'light-inverse-surface': '#0F224A',
+        'light-inverse-on-surface': '#F2F0F4',
+        'light-inverse-primary': '#B5C6F7',
+        'dark-primary': '#B5C6F7',
+        'dark-on-primary': '#051941',
+        'dark-primary-container': '#0F224A',
+        'dark-on-primary-container': '#DAE2FF',
+        'dark-secondary': '#C0C6DC',
+        'dark-on-secondary': '#2A3041',
+        'dark-secondary-container': '#404658',
+        'dark-on-secondary-container': '#DCE2F8',
+        'dark-gold': '#F3BF48',
+        'dark-on-gold': '#402D00',
+        'dark-gold-container': '#5C4300',
+        'dark-on-gold-container': '#FFDF9F',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0B1324',
+        'dark-on-background': '#E4E2E6',
+        'dark-surface': '#0B1324',
+        'dark-surface-dim': '#070D1A',
+        'dark-surface-bright': '#1D2F57',
+        'dark-surface-container-lowest': '#070D1A',
+        'dark-surface-container-low': '#0F1A33',
+        'dark-surface-container': '#142242',
+        'dark-surface-container-high': '#1D2F57',
+        'dark-surface-container-highest': '#273C6B',
+        'dark-on-surface': '#E4E2E6',
+        'dark-surface-variant': '#2A3041',
+        'dark-on-surface-variant': '#C5C6D0',
+        'dark-outline': '#8F9099',
+        'dark-outline-variant': '#45464E',
+        'dark-inverse-surface': '#FBF8FD',
+        'dark-inverse-on-surface': '#1B1B1E',
+        'dark-inverse-primary': '#0F224A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation (Shell Parity) -->
+    <header class="sticky top-0 z-40 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <a href="../beranda/BerandaBintangVacation.html" class="inline-flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect width="36" height="36" rx="8" fill="#0F224A"></rect>
+            <path d="M18 6L20.9 14.1L29 17L20.9 19.9L18 28L15.1 19.9L7 17L15.1 14.1L18 6Z" fill="#C9A24D"></path>
+          </svg>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-lg text-light-primary leading-none">Bintang Vacation</span>
+            <span class="font-label text-label-sm text-light-gold">Java Curated Travel</span>
+          </div>
+        </a>
+
+        <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-gutter-xl">
+          <a href="../beranda/BerandaBintangVacation.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Beranda</a>
+          <a href="../paket-tour/PaketTourBintangVacation.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Paket</a>
+          <a href="../beranda/BerandaBintangVacation.html#rekomendasi" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Rekomendasi</a>
+          <a href="#artikel" class="font-label text-label-lg text-light-primary border-b-2 border-brand-gold pb-0.5">Blog</a>
+          <a href="../beranda/BerandaBintangVacation.html#faq" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">FAQ</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="openBookingModal(&#39;Konsultasi Trip Custom&#39;)" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Pesan Trip</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- COMPACT PAGE HEADER -->
+      <section class="bg-light-primary text-light-on-primary border-b-4 border-brand-gold">
+        <div class="max-w-7xl mx-auto px-gutter-xl py-gutter-xl flex flex-col gap-gutter-md">
+          <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-xs font-label text-label-sm text-light-on-primary-container">
+            <a href="../beranda/BerandaBintangVacation.html" class="hover:text-light-on-primary">Beranda</a>
+            <span aria-hidden="true">/</span>
+            <span class="text-gold-80">Blog</span>
+          </nav>
+
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
+            <div class="max-w-2xl flex flex-col gap-gutter-xs">
+              <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-primary text-balance">
+                Jurnal &amp; Panduan Perjalanan Jawa
+              </h1>
+              <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-md" class="font-body text-body-md text-light-on-primary-container text-pretty max-w-prose">
+                Catatan rute praktis, rekomendasi kuliner tersembunyi, dan tips persiapan liburan ke Bandung, Yogyakarta, Malang, dan Jakarta langsung dari tim lapangan kami.
+              </p>
+            </div>
+
+            <div class="w-full lg:w-80">
+              <label for="blog-search" class="sr-only">Cari artikel</label>
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-light-on-surface-variant text-title-md" aria-hidden="true">search</span>
+                <input id="blog-search" type="search" placeholder="Cari kota, kuliner, atau tips..." class="w-full pl-10 pr-gutter-md py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-brand-gold focus:ring-brand-gold">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEATURED & FILTERED BLOG CONTENT -->
+      <section id="artikel" class="max-w-7xl mx-auto px-gutter-xl py-section flex flex-col gap-gutter-xl">
+
+        <!-- Category Tabs -->
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+          <div role="tablist" aria-label="Kategori artikel" class="inline-flex flex-wrap items-center gap-gutter-xs p-1.5 rounded-full bg-light-surface-container border border-light-outline-variant">
+            <button role="tab" data-category="semua" aria-selected="true" class="blog-tab px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Semua Artikel</span>
+            </button>
+            <button role="tab" data-category="kuliner" aria-selected="false" class="blog-tab px-gutter-md py-2 rounded-full text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Kuliner</span>
+            </button>
+            <button role="tab" data-category="overland" aria-selected="false" class="blog-tab px-gutter-md py-2 rounded-full text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Overland &amp; Rute</span>
+            </button>
+            <button role="tab" data-category="persiapan" aria-selected="false" class="blog-tab px-gutter-md py-2 rounded-full text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Persiapan Trip</span>
+            </button>
+            <button role="tab" data-category="destinasi" aria-selected="false" class="blog-tab px-gutter-md py-2 rounded-full text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Destinasi</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Featured Editorial Card -->
+        <article data-component-id="card-interactive-featured" data-component-type="card" data-component-variant="interactive" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-sm hover:border-brand-gold transition-colors duration-state-change">
+          <div class="lg:col-span-6 h-72 lg:h-auto overflow-hidden">
+            <img src="images/image_1.png" alt="Hidangan tradisional Jawa dan kopi hangat" class="w-full h-full object-cover">
+          </div>
+          <div class="lg:col-span-6 p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span class="px-3 py-1 rounded-full bg-light-gold-container text-light-on-gold-container font-label text-label-sm">Pilihan Editor</span>
+                <span class="font-label text-label-sm text-light-gold" data-design-text-token="label-sm">Kuliner · 20 Des 2026</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant">· 6 mnt baca</span>
+              </div>
+              <h2 class="font-headline text-headline-md text-light-primary text-balance" data-design-text-token="headline-md">
+                Rute Kuliner Wajib dari Bandung hingga Malang dalam 4 Hari
+              </h2>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Susun jadwal makan siang dan malam terbaik tanpa memutar jalan. Mulai dari kopi klasik Jalan Braga, sate klathak Bantul di Yogyakarta, hingga bakso legendaris di pusat kota Malang beserta jam buka terbaiknya.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-md border-t border-light-outline-variant">
+              <span class="font-body text-body-sm text-light-on-surface-variant">Ditulis oleh Tim Kurasi Bintang Vacation</span>
+              <button type="button" onclick="openArticleModal(&#39;kuliner_jawa&#39;)" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">
+                <span>Baca Artikel</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6-Article Grid -->
+        <div id="blog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+
+          <!-- Article 1 -->
+          <article data-category="overland" data-search="kereta eksekutif mobil privat jakarta yogyakarta overland" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="blog-card h-full flex flex-col justify-between rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm hover:border-brand-gold transition-colors duration-state-change">
+            <div class="flex flex-col">
+              <div class="h-48 w-full overflow-hidden">
+                <img src="images/image_2.png" alt="Pemandangan sawah dan pegunungan Jawa dari jendela kereta" class="w-full h-full object-cover">
+              </div>
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-label text-label-sm text-light-gold" data-design-text-token="label-sm">Overland &amp; Rute</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant">· 15 Des 2026</span>
+                </div>
+                <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">
+                  Kereta Eksekutif atau Mobil Privat: Mana Lebih Nyaman ke Jogja?
+                </h3>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Perbandingan waktu tempuh, biaya tol Trans-Jawa, dan fleksibilitas berhenti untuk rombongan 4–6 orang.
+                </p>
+              </div>
+            </div>
+            <footer class="p-gutter-lg pt-gutter-md border-t border-light-outline-variant flex items-center justify-between">
+              <span class="font-body text-body-sm text-light-on-surface-variant">5 mnt baca</span>
+              <button type="button" onclick="openArticleModal(&#39;kereta_vs_mobil&#39;)" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:text-light-gold">
+                <span>Baca</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Article 2 -->
+          <article data-category="persiapan" data-search="bromo malang sunrise pakaian hangat penanjakan" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="blog-card h-full flex flex-col justify-between rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm hover:border-brand-gold transition-colors duration-state-change">
+            <div class="flex flex-col">
+              <div class="h-48 w-full overflow-hidden">
+                <img src="images/image_3.png" alt="Pemandangan matahari terbit Gunung Bromo Malang" class="w-full h-full object-cover">
+              </div>
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-label text-label-sm text-light-gold" data-design-text-token="label-sm">Persiapan Trip</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant">· 10 Des 2026</span>
+                </div>
+                <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">
+                  Checklist Pakaian Hangat &amp; Jam Berangkat Sunrise Bromo
+                </h3>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Panduan suhu udara pagi di Bukit Kingkong dan perlengkapan ringan yang wajib dibawa dari Malang.
+                </p>
+              </div>
+            </div>
+            <footer class="p-gutter-lg pt-gutter-md border-t border-light-outline-variant flex items-center justify-between">
+              <span class="font-body text-body-sm text-light-on-surface-variant">4 mnt baca</span>
+              <button type="button" onclick="openArticleModal(&#39;checklist_bromo&#39;)" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:text-light-gold">
+                <span>Baca</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Article 3 -->
+          <article data-category="destinasi" data-search="bandung ciwidey kawah putih rancabali pagi hari" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="blog-card h-full flex flex-col justify-between rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm hover:border-brand-gold transition-colors duration-state-change">
+            <div class="flex flex-col">
+              <div class="h-48 w-full overflow-hidden">
+                <img src="images/image_4.png" alt="Kawah Putih Ciwidey Bandung" class="w-full h-full object-cover">
+              </div>
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-label text-label-sm text-light-gold" data-design-text-token="label-sm">Destinasi</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant">· 04 Des 2026</span>
+                </div>
+                <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">
+                  Menikmati Ciwidey Tanpa Macet: Strategi Berangkat Pagi dari Bandung
+                </h3>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Urutan kunjungan Kawah Putih, Rancabali, dan makan siang tepi danau agar akhir pekan tetap santai.
+                </p>
+              </div>
+            </div>
+            <footer class="p-gutter-lg pt-gutter-md border-t border-light-outline-variant flex items-center justify-between">
+              <span class="font-body text-body-sm text-light-on-surface-variant">5 mnt baca</span>
+              <button type="button" onclick="openArticleModal(&#39;ciwidey_pagi&#39;)" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:text-light-gold">
+                <span>Baca</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Article 4 -->
+          <article data-category="destinasi" data-search="yogyakarta prambanan borobudur keluarga ramah anak" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="blog-card h-full flex flex-col justify-between rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm hover:border-brand-gold transition-colors duration-state-change">
+            <div class="flex flex-col">
+              <div class="h-48 w-full overflow-hidden">
+                <img src="images/image_5.png" alt="Candi Borobudur Yogyakarta" class="w-full h-full object-cover">
+              </div>
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-label text-label-sm text-light-gold" data-design-text-token="label-sm">Destinasi</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant">· 28 Nov 2026</span>
+                </div>
+                <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">
+                  Cara Mengatur Tiket Zona 1 Borobudur &amp; Prambanan untuk Keluarga
+                </h3>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Aturan kuota naik struktur candi terbaru dan pilihan sesi pagi agar tidak terburu-buru bersama orang tua.
+                </p>
+              </div>
+            </div>
+            <footer class="p-gutter-lg pt-gutter-md border-t border-light-outline-variant flex items-center justify-between">
+              <span class="font-body text-body-sm text-light-on-surface-variant">4 mnt baca</span>
+              <button type="button" onclick="openArticleModal(&#39;tiket_borobudur&#39;)" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:text-light-gold">
+                <span>Baca</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Article 5 -->
+          <article data-category="kuliner" data-search="jakarta kota tua sabang pik kuliner staycation" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="blog-card h-full flex flex-col justify-between rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm hover:border-brand-gold transition-colors duration-state-change">
+            <div class="flex flex-col">
+              <div class="h-48 w-full overflow-hidden">
+                <img src="images/image_6.png" alt="Kawasan Kota Tua Jakarta" class="w-full h-full object-cover">
+              </div>
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-label text-label-sm text-light-gold" data-design-text-token="label-sm">Kuliner</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant">· 19 Nov 2026</span>
+                </div>
+                <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">
+                  Akhir Pekan di Jakarta: Dari Museum Kota Tua ke Kuliner Sabang
+                </h3>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Ide 2 hari 1 malam tanpa keluar kota: galeri seni, bangunan bersejarah, dan soto Betawi legendaris.
+                </p>
+              </div>
+            </div>
+            <footer class="p-gutter-lg pt-gutter-md border-t border-light-outline-variant flex items-center justify-between">
+              <span class="font-body text-body-sm text-light-on-surface-variant">3 mnt baca</span>
+              <button type="button" onclick="openArticleModal(&#39;weekend_jakarta&#39;)" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:text-light-gold">
+                <span>Baca</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Article 6 -->
+          <article data-category="overland" data-search="overland jawa 5 hari jakarta bandung jogja malang" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="blog-card h-full flex flex-col justify-between rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm hover:border-brand-gold transition-colors duration-state-change">
+            <div class="flex flex-col">
+              <div class="h-48 w-full overflow-hidden">
+                <img src="images/image_7.png" alt="Jalur pegunungan Jawa" class="w-full h-full object-cover">
+              </div>
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-label text-label-sm text-light-gold" data-design-text-token="label-sm">Overland &amp; Rute</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant">· 11 Nov 2026</span>
+                </div>
+                <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">
+                  Membagi Waktu Overland 5H4M Lintas Jakarta, Bandung, Jogja &amp; Malang
+                </h3>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Pembagian jam istirahat dan titik transit paling ideal supaya perjalanan darat tetap bugar.
+                </p>
+              </div>
+            </div>
+            <footer class="p-gutter-lg pt-gutter-md border-t border-light-outline-variant flex items-center justify-between">
+              <span class="font-body text-body-sm text-light-on-surface-variant">6 mnt baca</span>
+              <button type="button" onclick="openArticleModal(&#39;overland_5h4m&#39;)" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:text-light-gold">
+                <span>Baca</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </button>
+            </footer>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- NEWSLETTER / PANDUAN PDF STRIP -->
+      <section class="bg-light-surface-container-low border-t border-light-outline-variant py-section">
+        <div class="max-w-7xl mx-auto px-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-7 flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-gold uppercase tracking-wider">Buletin Perjalanan</span>
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-primary text-balance">
+              Dapatkan Rute Terbaru &amp; Jadwal Musim Terbaik
+            </h2>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty max-w-prose">
+              Kami mengirimkan ringkasan rekomendasi kota dan kalender liburan panjang sebulan sekali, tanpa spam.
+            </p>
+          </div>
+          <form id="newsletter-form" class="lg:col-span-5 flex flex-col sm:flex-row gap-gutter-sm">
+            <label for="newsletter-email" class="sr-only">Alamat Email</label>
+            <input id="newsletter-email" type="email" required placeholder="nama@email.com" class="flex-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md py-3 px-gutter-md focus:border-light-primary focus:ring-light-primary">
+            <button type="submit" class="px-gutter-lg py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">
+              Langganan
+            </button>
+          </form>
+          <p id="newsletter-feedback" hidden class="lg:col-span-12 font-body text-body-md text-light-primary">
+            Terima kasih! Panduan rute Jawa terbaru sudah kami kirimkan ke email Anda.
+          </p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER (Shell Parity) -->
+    <footer class="bg-light-primary text-light-on-primary border-t-4 border-brand-gold">
+      <div class="max-w-7xl mx-auto px-gutter-xl py-section grid grid-cols-1 md:grid-cols-4 gap-gutter-xl">
+        <div class="md:col-span-2 flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect width="36" height="36" rx="8" fill="#1D2F57"></rect>
+              <path d="M18 6L20.9 14.1L29 17L20.9 19.9L18 28L15.1 19.9L7 17L15.1 14.1L18 6Z" fill="#C9A24D"></path>
+            </svg>
+            <span class="font-headline text-title-lg text-light-on-primary">Bintang Vacation</span>
+          </div>
+          <p class="font-body text-body-md text-light-on-primary-container max-w-md text-pretty">
+            Biro perjalanan terkurasi untuk rute Jakarta, Bandung, Yogyakarta, dan Malang. Mengutamakan kenyamanan armada, hotel pilihan, dan transparansi biaya.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <h3 class="font-label text-label-lg text-gold-80">Navigasi</h3>
+          <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-primary-container">
+            <li><a href="../beranda/BerandaBintangVacation.html" class="hover:text-light-on-primary">Beranda</a></li>
+            <li><a href="../paket-tour/PaketTourBintangVacation.html" class="hover:text-light-on-primary">Paket Wisata</a></li>
+            <li><a href="../beranda/BerandaBintangVacation.html#rekomendasi" class="hover:text-light-on-primary">Rekomendasi</a></li>
+            <li><a href="#artikel" class="hover:text-light-on-primary">Blog</a></li>
+            <li><a href="../beranda/BerandaBintangVacation.html#faq" class="hover:text-light-on-primary">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <h3 class="font-label text-label-lg text-gold-80">Kontak Resmi</h3>
+          <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-primary-container">
+            <li>halo@bintangvacation.id</li>
+            <li class="font-mono text-mono-md tabular-nums">+62 812-3456-7890</li>
+            <li>Jakarta · Bandung · Yogyakarta · Malang</li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-light-primary-container">
+        <div class="max-w-7xl mx-auto px-gutter-xl py-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-sm font-body text-body-sm text-light-on-primary-container">
+          <span>© 2026 Bintang Vacation. Hak cipta dilindungi.</span>
+          <span>Navy · Putih · Emas Editorial Travel</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Article Reader Modal -->
+  <div id="article-modal" hidden class="fixed inset-0 z-50 bg-light-primary/60 flex items-center justify-center p-gutter-md">
+    <div role="dialog" aria-modal="true" aria-labelledby="article-modal-title" class="w-full max-w-2xl rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-xl p-gutter-xl flex flex-col gap-gutter-lg max-h-[870px] overflow-y-auto" data-stitch-vh="max-h-[870px]===max-h-[85vh]">
+      <div class="flex items-start justify-between gap-gutter-md">
+        <div>
+          <span id="article-modal-meta" class="font-label text-label-sm text-light-gold">Kategori</span>
+          <h3 id="article-modal-title" class="font-headline text-headline-md text-light-primary">Judul Artikel</h3>
+        </div>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Tutup dialog" onclick="closeArticleModal()" class="inline-flex items-center justify-center w-10 h-10 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div id="article-modal-body" class="flex flex-col gap-gutter-md font-body text-body-md text-light-on-surface-variant text-pretty"></div>
+      <div class="flex items-center justify-between pt-gutter-md border-t border-light-outline-variant">
+        <a href="../paket-tour/PaketTourBintangVacation.html" class="font-label text-label-lg text-light-primary hover:text-light-gold">Lihat Paket Terkait →</a>
+        <button type="button" onclick="closeArticleModal()" class="px-gutter-lg py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Booking Inquiry Modal -->
+  <div id="booking-modal" hidden class="fixed inset-0 z-50 bg-light-primary/60 flex items-center justify-center p-gutter-md">
+    <div role="dialog" aria-modal="true" aria-labelledby="modal-title" class="w-full max-w-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-xl p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex items-start justify-between gap-gutter-md">
+        <div>
+          <span class="font-label text-label-sm text-light-gold">Reservasi &amp; Konsultasi</span>
+          <h3 id="modal-title" class="font-headline text-headline-md text-light-primary">Pesan Paket Wisata</h3>
+        </div>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Tutup dialog" onclick="closeBookingModal()" class="inline-flex items-center justify-center w-10 h-10 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form id="modal-booking-form" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="modal-package-name" class="font-label text-label-sm text-light-on-surface-variant">Paket Dipilih</label>
+          <input id="modal-package-name" type="text" readonly class="w-full rounded border border-light-outline-variant bg-light-surface-container-low text-light-primary font-title text-title-md py-2.5 px-gutter-md">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="modal-guests" class="font-label text-label-sm text-light-on-surface-variant">Jumlah Peserta</label>
+            <input id="modal-guests" type="number" min="2" value="4" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md py-2.5 px-gutter-md">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="modal-date" class="font-label text-label-sm text-light-on-surface-variant">Perkiraan Tanggal</label>
+            <input id="modal-date" type="date" value="2027-01-16" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md py-2.5 px-gutter-md">
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-gutter-sm pt-gutter-sm">
+          <button type="button" onclick="closeBookingModal()" class="px-gutter-lg py-2.5 rounded border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">
+            Batal
+          </button>
+          <button type="submit" class="px-gutter-lg py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">
+            Kirim Permintaan Penawaran
+          </button>
+        </div>
+      </form>
+      <div id="modal-success" hidden class="p-gutter-md rounded bg-light-gold-container text-light-on-gold-container font-body text-body-md">
+        Terima kasih! Ringkasan permintaan Anda telah dicatat. Tim Bintang Vacation akan menghubungi Anda dalam 15 menit.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const blogTabs = document.querySelectorAll('.blog-tab');
+    const blogCards = document.querySelectorAll('.blog-card');
+    const blogSearch = document.getElementById('blog-search');
+    let activeCategory = 'semua';
+
+    function filterBlog() {
+      const q = blogSearch.value.trim().toLowerCase();
+      blogCards.forEach((card) => {
+        const matchCat = activeCategory === 'semua' || card.dataset.category === activeCategory;
+        const matchText = !q || card.dataset.search.includes(q) || card.textContent.toLowerCase().includes(q);
+        card.hidden = !(matchCat && matchText);
+      });
+    }
+
+    blogTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        activeCategory = tab.dataset.category;
+        blogTabs.forEach((t) => {
+          const selected = t === tab;
+          t.setAttribute('aria-selected', selected ? 'true' : 'false');
+          t.classList.toggle('bg-light-primary', selected);
+          t.classList.toggle('text-light-on-primary', selected);
+          t.classList.toggle('text-light-on-surface-variant', !selected);
+        });
+        filterBlog();
+      });
+    });
+
+    blogSearch.addEventListener('input', filterBlog);
+
+    const articles = {
+      kuliner_jawa: {
+        meta: 'Kuliner · 20 Des 2026 · 6 mnt baca',
+        title: 'Rute Kuliner Wajib dari Bandung hingga Malang dalam 4 Hari',
+        paragraphs: [
+          'Memulai perjalanan kuliner dari Bandung berarti menyempatkan sarapan di kawasan Braga sebelum bergerak ke selatan menuju Ciwidey. Di malam hari, Jalan Lengkong Kecil menjadi pilihan paling praktis untuk mencicipi hidangan hangat.',
+          'Setibanya di Yogyakarta, utamakan makan siang di kawasan Tugu atau Wijilan, lalu lanjutkan malam hari dengan Sate Klathak di Bantul. Untuk penutup di Malang, Bakso President dan Pos Ketan Legenda di Alun-Alun Batu wajib masuk daftar.'
+        ]
+      },
+      kereta_vs_mobil: {
+        meta: 'Overland & Rute · 15 Des 2026 · 5 mnt baca',
+        title: 'Kereta Eksekutif atau Mobil Privat: Mana Lebih Nyaman ke Jogja?',
+        paragraphs: [
+          'Jika bepergian berdua dari Jakarta ke Yogyakarta, kereta eksekutif memberi kepastian waktu tempuh sekitar 6 jam tanpa lelah menyetir, lalu dilanjutkan penjemputan mobil privat di Stasiun Tugu.',
+          'Untuk rombongan keluarga 4–6 orang yang ingin singgah di Bandung atau Semarang di tengah jalan, menyewa Innova Zenix privat melalui tol Trans-Jawa seringkali lebih hemat dan fleksibel.'
+        ]
+      },
+      checklist_bromo: {
+        meta: 'Persiapan Trip · 10 Des 2026 · 4 mnt baca',
+        title: 'Checklist Pakaian Hangat & Jam Berangkat Sunrise Bromo',
+        paragraphs: [
+          'Suhu dini hari di Bukit Kingkong dan Penanjakan bisa turun hingga 7–10°C. Gunakan sistem tiga lapis: inner tipis, fleece atau sweater, serta jaket penahan angin.',
+          'Keberangkatan dari kota Malang umumnya dimulai pukul 00.30–01.00 WIB agar Jeep 4x4 tiba di titik pandang sebelum pukul 04.30 WIB.'
+        ]
+      },
+      ciwidey_pagi: {
+        meta: 'Destinasi · 04 Des 2026 · 5 mnt baca',
+        title: 'Menikmati Ciwidey Tanpa Macet: Strategi Berangkat Pagi dari Bandung',
+        paragraphs: [
+          'Berangkat pukul 06.00 WIB dari pusat kota Bandung memungkinkan Anda tiba di Kawah Putih saat udara masih jernih dan antrean kendaraan wisata belum padat.',
+          'Setelah dari kawah, lanjutkan ke Perkebunan Teh Rancabali dan makan siang di tepi Situ Patenggang sebelum kembali ke kota sebelum sore.'
+        ]
+      },
+      tiket_borobudur: {
+        meta: 'Destinasi · 28 Nov 2026 · 4 mnt baca',
+        title: 'Cara Mengatur Tiket Zona 1 Borobudur & Prambanan untuk Keluarga',
+        paragraphs: [
+          'Kunjungan naik ke struktur Candi Borobudur kini dibatasi per jam dengan alas kaki khusus upanat. Memesan slot pukul 08.30 WIB sangat disarankan agar cuaca tidak terlalu terik bagi anak dan orang tua.'
+        ]
+      },
+      weekend_jakarta: {
+        meta: 'Kuliner · 19 Nov 2026 · 3 mnt baca',
+        title: 'Akhir Pekan di Jakarta: Dari Museum Kota Tua ke Kuliner Sabang',
+        paragraphs: [
+          'Mulai pagi di kawasan Kota Tua sebelum pukul 09.00 WIB untuk berfoto dengan tenang, lalu lanjutkan ke Museum MACAN di Jakarta Barat dan makan malam santai di Jalan Sabang.'
+        ]
+      },
+      overland_5h4m: {
+        meta: 'Overland & Rute · 11 Nov 2026 · 6 mnt baca',
+        title: 'Membagi Waktu Overland 5H4M Lintas Jakarta, Bandung, Jogja & Malang',
+        paragraphs: [
+          'Kunci perjalanan darat lintas Jawa yang nyaman adalah membatasi durasi berkendara maksimal 4–5 jam per segmen dan memilih hotel di pusat kota agar waktu istirahat malam optimal.'
+        ]
+      }
+    };
+
+    const articleModal = document.getElementById('article-modal');
+    const articleMeta = document.getElementById('article-modal-meta');
+    const articleTitle = document.getElementById('article-modal-title');
+    const articleBody = document.getElementById('article-modal-body');
+
+    function openArticleModal(key) {
+      const a = articles[key];
+      if (!a) return;
+      articleMeta.textContent = a.meta;
+      articleTitle.textContent = a.title;
+      articleBody.innerHTML = a.paragraphs.map((p) => `<p>${p}</p>`).join('');
+      articleModal.hidden = false;
+    }
+
+    function closeArticleModal() {
+      articleModal.hidden = true;
+    }
+
+    // Newsletter
+    document.getElementById('newsletter-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('newsletter-feedback').hidden = false;
+    });
+
+    // Booking Modal
+    const modal = document.getElementById('booking-modal');
+    const modalPkgInput = document.getElementById('modal-package-name');
+    const modalForm = document.getElementById('modal-booking-form');
+    const modalSuccess = document.getElementById('modal-success');
+
+    function openBookingModal(packageName) {
+      modalPkgInput.value = packageName;
+      modalSuccess.hidden = true;
+      modalForm.hidden = false;
+      modal.hidden = false;
+    }
+
+    function closeBookingModal() {
+      modal.hidden = true;
+    }
+
+    modalForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      modalForm.hidden = true;
+      modalSuccess.hidden = false;
+    });
+  </script>
+
+
+</body></html>

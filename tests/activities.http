@@ -1,0 +1,136 @@
+### Activity Recommendations API Testing
+
+@baseUrl = http://localhost:3000/api
+@token = YOUR_JWT_TOKEN_HERE
+
+### 1. List all activities
+GET {{baseUrl}}/activities
+Content-Type: application/json
+
+### 2. List activities with filters
+GET {{baseUrl}}/activities?destination=Bali&category=attraction&page=1&limit=10
+Content-Type: application/json
+
+### 3. List activities by category
+GET {{baseUrl}}/activities?category=outdoor_activity
+Content-Type: application/json
+
+### 4. Search activities
+GET {{baseUrl}}/activities/search?q=temple
+Content-Type: application/json
+
+### 5. Search activities with filters
+GET {{baseUrl}}/activities/search?q=temple&destination=Bali&category=attraction
+Content-Type: application/json
+
+### 6. Get activity details
+GET {{baseUrl}}/activities/ACTIVITY_ID_HERE
+Content-Type: application/json
+
+### 7. Get activities by destination
+GET {{baseUrl}}/activities/destination/Bali
+Content-Type: application/json
+
+### 8. Get activities by category
+GET {{baseUrl}}/activities/category/restaurant
+Content-Type: application/json
+
+### 9. Get popular activities
+GET {{baseUrl}}/activities/popular
+Content-Type: application/json
+
+### 10. Get popular activities with limit
+GET {{baseUrl}}/activities/popular?limit=5
+Content-Type: application/json
+
+### 11. Get recommended activities for destination
+GET {{baseUrl}}/activities/recommended/Yogyakarta
+Content-Type: application/json
+
+### 12. Get recommended activities with limit
+GET {{baseUrl}}/activities/recommended/Bali?limit=5
+Content-Type: application/json
+
+### 13. Add activity to tour plan (requires authentication)
+POST {{baseUrl}}/activities/ACTIVITY_ID_HERE/add-to-tour-plan
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "tourPlanId": "TOUR_PLAN_ID_HERE",
+  "daySlotId": "DAY_SLOT_ID_HERE",
+  "startTime": "09:00",
+  "endTime": "11:00",
+  "notes": "Remember to bring camera"
+}
+
+### 14. Add activity to tour plan without time
+POST {{baseUrl}}/activities/ACTIVITY_ID_HERE/add-to-tour-plan
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "tourPlanId": "TOUR_PLAN_ID_HERE",
+  "daySlotId": "DAY_SLOT_ID_HERE"
+}
+
+### 15. Search for "diving" activities
+GET {{baseUrl}}/activities/search?q=diving
+Content-Type: application/json
+
+### 16. Get cultural experiences in Yogyakarta
+GET {{baseUrl}}/activities?destination=Yogyakarta&category=cultural_experience
+Content-Type: application/json
+
+### 17. Get shopping activities
+GET {{baseUrl}}/activities?category=shopping
+Content-Type: application/json
+
+### 18. Search for food-related activities
+GET {{baseUrl}}/activities/search?q=food
+Content-Type: application/json
+
+### Notes:
+# Activity Categories:
+# - attraction: Tourist attractions, temples, monuments
+# - restaurant: Dining experiences, local cuisine
+# - shopping: Markets, malls, handicrafts
+# - outdoor_activity: Adventure, sports, nature activities
+# - cultural_experience: Traditional shows, workshops, cultural sites
+
+# Available Destinations (from seed):
+# - Bali (7 activities)
+# - Jakarta (4 activities)
+# - Yogyakarta (5 activities)
+# - Raja Ampat (4 activities)
+
+# Search Features:
+# - Full-text search across name, description, and destination
+# - Case-insensitive matching
+# - Can be combined with filters (destination, category)
+# - Limited to 50 results
+
+# Add to Tour Plan:
+# - Requires authentication
+# - User must own the tour plan
+# - Maximum 20 activities per day
+# - Activity name and location auto-populated from recommendation
+# - Time fields optional (HH:MM format)
+# - Notes optional (max 500 chars)
+
+# Response Format:
+# - List/Search: { success, data: { activities, pagination/count } }
+# - Details: { success, data: activity }
+# - By Destination: { success, data: { destination, activities, groupedByCategory, totalCount } }
+# - Popular: { success, data: { activities (with usageCount), count } }
+# - Add to Plan: { success, message, data: tourPlanActivity }
+
+# Popular Activities:
+# - Based on usage count in tour plans
+# - Sorted by most frequently added
+# - Default limit: 10, max: 50
+
+# Recommended Activities:
+# - Filtered by destination
+# - Active status only
+# - Default limit: 10, max: 50

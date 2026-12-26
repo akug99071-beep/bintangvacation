@@ -1,0 +1,110 @@
+### Bintang Vacation - Authentication API Tests
+### Use REST Client extension in VS Code
+
+@baseUrl = http://localhost:3000
+@email = test@example.com
+@password = password123
+
+### 1. Register new user
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}",
+  "fullName": "Test User",
+  "phone": "+628123456789"
+}
+
+### 2. Verify email (use token from registration response in development)
+POST {{baseUrl}}/api/auth/verify-email
+Content-Type: application/json
+
+{
+  "token": "YOUR_VERIFICATION_TOKEN_HERE"
+}
+
+### 3. Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### 4. Get current user profile (use accessToken from login response)
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer YOUR_ACCESS_TOKEN_HERE
+
+### 5. Refresh access token (use refreshToken from login response)
+POST {{baseUrl}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "YOUR_REFRESH_TOKEN_HERE"
+}
+
+### 6. Resend verification email
+POST {{baseUrl}}/api/auth/resend-verification
+Content-Type: application/json
+
+{
+  "email": "{{email}}"
+}
+
+### Test Cases
+
+### TC1: Register with invalid email
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "invalid-email",
+  "password": "password123",
+  "fullName": "Test User",
+  "phone": "+628123456789"
+}
+
+### TC2: Register with short password
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "test2@example.com",
+  "password": "short",
+  "fullName": "Test User",
+  "phone": "+628123456789"
+}
+
+### TC3: Login with wrong password
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "wrongpassword"
+}
+
+### TC4: Login before email verification
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "unverified@example.com",
+  "password": "{{password}}"
+}
+
+### TC5: Access protected route without token
+GET {{baseUrl}}/api/auth/me
+
+### TC6: Register with duplicate email
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "password123",
+  "fullName": "Another User",
+  "phone": "+628123456789"
+}

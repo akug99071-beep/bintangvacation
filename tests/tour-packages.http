@@ -1,0 +1,56 @@
+### Bintang Vacation - Tour Packages API Tests
+
+@baseUrl = http://localhost:3000
+
+### 1. Get all tour packages (no filters)
+GET {{baseUrl}}/api/tour-packages
+
+### 2. Get tour packages with pagination
+GET {{baseUrl}}/api/tour-packages?page=1&limit=10
+
+### 3. Search by destination
+GET {{baseUrl}}/api/tour-packages?destination=bali
+
+### 4. Filter by price range
+GET {{baseUrl}}/api/tour-packages?minPrice=1000000&maxPrice=5000000
+
+### 5. Filter by duration
+GET {{baseUrl}}/api/tour-packages?minDuration=3&maxDuration=7
+
+### 6. Combined filters
+GET {{baseUrl}}/api/tour-packages?destination=bali&minPrice=2000000&maxPrice=10000000&minDuration=3&maxDuration=5&page=1&limit=20
+
+### 7. Get specific tour package details
+GET {{baseUrl}}/api/tour-packages/PACKAGE_ID_HERE
+
+### Test Cases
+
+### TC1: Search non-existent destination
+GET {{baseUrl}}/api/tour-packages?destination=nonexistentplace
+
+### TC2: Invalid price range (max < min)
+GET {{baseUrl}}/api/tour-packages?minPrice=5000000&maxPrice=1000000
+
+### TC3: Invalid duration range (max < min)
+GET {{baseUrl}}/api/tour-packages?minDuration=7&maxDuration=3
+
+### TC4: Negative price
+GET {{baseUrl}}/api/tour-packages?minPrice=-1000
+
+### TC5: Invalid page number
+GET {{baseUrl}}/api/tour-packages?page=0
+
+### TC6: Limit exceeds maximum (100)
+GET {{baseUrl}}/api/tour-packages?limit=150
+
+### TC7: Get non-existent package
+GET {{baseUrl}}/api/tour-packages/invalid-uuid-format
+
+### TC8: Get inactive package (should return 404)
+GET {{baseUrl}}/api/tour-packages/INACTIVE_PACKAGE_ID
+
+### TC9: Case-insensitive destination search
+GET {{baseUrl}}/api/tour-packages?destination=BALI
+
+### TC10: Partial destination match
+GET {{baseUrl}}/api/tour-packages?destination=bal

@@ -1,0 +1,125 @@
+### Bintang Vacation - Booking API Tests
+
+@baseUrl = http://localhost:3000
+@accessToken = YOUR_ACCESS_TOKEN_HERE
+@packageId = YOUR_PACKAGE_ID_HERE
+
+### 1. Book a tour package (must be authenticated)
+POST {{baseUrl}}/api/tour-packages/{{packageId}}/book
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "travelDate": "2026-10-15",
+  "numParticipants": 2,
+  "contactPhone": "+628123456789",
+  "contactEmail": "traveler@example.com"
+}
+
+### 2. Get all user's bookings
+GET {{baseUrl}}/api/bookings
+Authorization: Bearer {{accessToken}}
+
+### 3. Get specific booking details
+GET {{baseUrl}}/api/bookings/BOOKING_ID_HERE
+Authorization: Bearer {{accessToken}}
+
+### Test Cases
+
+### TC1: Book without authentication (should fail 401)
+POST {{baseUrl}}/api/tour-packages/{{packageId}}/book
+Content-Type: application/json
+
+{
+  "travelDate": "2026-10-15",
+  "numParticipants": 2,
+  "contactPhone": "+628123456789",
+  "contactEmail": "test@example.com"
+}
+
+### TC2: Book with date less than 3 days in future (should fail 400)
+POST {{baseUrl}}/api/tour-packages/{{packageId}}/book
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "travelDate": "2026-09-29",
+  "numParticipants": 2,
+  "contactPhone": "+628123456789",
+  "contactEmail": "test@example.com"
+}
+
+### TC3: Book with 0 participants (should fail 400)
+POST {{baseUrl}}/api/tour-packages/{{packageId}}/book
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "travelDate": "2026-10-15",
+  "numParticipants": 0,
+  "contactPhone": "+628123456789",
+  "contactEmail": "test@example.com"
+}
+
+### TC4: Book with participants exceeding capacity (should fail 400)
+POST {{baseUrl}}/api/tour-packages/{{packageId}}/book
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "travelDate": "2026-10-15",
+  "numParticipants": 999,
+  "contactPhone": "+628123456789",
+  "contactEmail": "test@example.com"
+}
+
+### TC5: Book with invalid email (should fail 400)
+POST {{baseUrl}}/api/tour-packages/{{packageId}}/book
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "travelDate": "2026-10-15",
+  "numParticipants": 2,
+  "contactPhone": "+628123456789",
+  "contactEmail": "invalid-email"
+}
+
+### TC6: Book non-existent package (should fail 404)
+POST {{baseUrl}}/api/tour-packages/00000000-0000-0000-0000-000000000000/book
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "travelDate": "2026-10-15",
+  "numParticipants": 2,
+  "contactPhone": "+628123456789",
+  "contactEmail": "test@example.com"
+}
+
+### TC7: Get bookings without authentication (should fail 401)
+GET {{baseUrl}}/api/bookings
+
+### TC8: Multiple bookings on same date (test capacity)
+POST {{baseUrl}}/api/tour-packages/{{packageId}}/book
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "travelDate": "2026-10-20",
+  "numParticipants": 18,
+  "contactPhone": "+628123456789",
+  "contactEmail": "test@example.com"
+}
+
+###
+POST {{baseUrl}}/api/tour-packages/{{packageId}}/book
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "travelDate": "2026-10-20",
+  "numParticipants": 5,
+  "contactPhone": "+628987654321",
+  "contactEmail": "test2@example.com"
+}

@@ -1,0 +1,157 @@
+### Bintang Vacation - Payment API Tests
+
+@baseUrl = http://localhost:3000
+@accessToken = YOUR_ACCESS_TOKEN_HERE
+@bookingId = YOUR_BOOKING_ID_HERE
+
+### 1. Initiate payment (after booking)
+POST {{baseUrl}}/api/bookings/{{bookingId}}/pay
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "paymentMethod": "credit_card"
+}
+
+### 2. Get payment transactions for booking
+GET {{baseUrl}}/api/bookings/{{bookingId}}/transactions
+Authorization: Bearer {{accessToken}}
+
+### 3. Simulate payment gateway callback (SUCCESS)
+POST {{baseUrl}}/api/webhooks/payment
+Content-Type: application/json
+
+{
+  "bookingReference": "BV-20260927-1234",
+  "status": "success",
+  "amount": 7000000,
+  "gatewayReference": "MOCK-12345678"
+}
+
+### 4. Simulate payment gateway callback (FAILED)
+POST {{baseUrl}}/api/webhooks/payment
+Content-Type: application/json
+
+{
+  "bookingReference": "BV-20260927-1234",
+  "status": "failed",
+  "amount": 7000000,
+  "gatewayReference": "MOCK-12345678"
+}
+
+### Test Cases
+
+### TC1: Initiate payment with bank transfer
+POST {{baseUrl}}/api/bookings/{{bookingId}}/pay
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "paymentMethod": "bank_transfer"
+}
+
+### TC2: Initiate payment with e-wallet
+POST {{baseUrl}}/api/bookings/{{bookingId}}/pay
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "paymentMethod": "e_wallet"
+}
+
+### TC3: Initiate payment without authentication (should fail 401)
+POST {{baseUrl}}/api/bookings/{{bookingId}}/pay
+Content-Type: application/json
+
+{
+  "paymentMethod": "credit_card"
+}
+
+### TC4: Initiate payment with invalid method (should fail 400)
+POST {{baseUrl}}/api/bookings/{{bookingId}}/pay
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "paymentMethod": "paypal"
+}
+
+### TC5: Initiate payment for non-existent booking (should fail 404)
+POST {{baseUrl}}/api/bookings/00000000-0000-0000-0000-000000000000/pay
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "paymentMethod": "credit_card"
+}
+
+### TC6: Payment callback with amount mismatch (should fail 400)
+POST {{baseUrl}}/api/webhooks/payment
+Content-Type: application/json
+
+{
+  "bookingReference": "BV-20260927-1234",
+  "status": "success",
+  "amount": 999999,
+  "gatewayReference": "MOCK-12345678"
+}
+
+### TC7: Payment callback with invalid booking reference (should fail 404)
+POST {{baseUrl}}/api/webhooks/payment
+Content-Type: application/json
+
+{
+  "bookingReference": "INVALID-REF",
+  "status": "success",
+  "amount": 7000000,
+  "gatewayReference": "MOCK-12345678"
+}
+
+### TC8: Get transactions without authentication (should fail 401)
+GET {{baseUrl}}/api/bookings/{{bookingId}}/transactions
+
+### Complete Flow Test
+
+### Step 1: Book a package
+POST {{baseUrl}}/api/tour-packages/PACKAGE_ID/book
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "travelDate": "2026-10-15",
+  "numParticipants": 2,
+  "contactPhone": "+628123456789",
+  "contactEmail": "test@example.com"
+}
+
+### Step 2: Copy bookingId and bookingReference from response
+
+### Step 3: Initiate payment
+POST {{baseUrl}}/api/bookings/BOOKING_ID_FROM_STEP_1/pay
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "paymentMethod": "credit_card"
+}
+
+### Step 4: Copy gatewayReference from response
+
+### Step 5: Simulate successful payment callback
+POST {{baseUrl}}/api/webhooks/payment
+Content-Type: application/json
+
+{
+  "bookingReference": "BOOKING_REF_FROM_STEP_1",
+  "status": "success",
+  "amount": 7000000,
+  "gatewayReference": "GATEWAY_REF_FROM_STEP_3"
+}
+
+### Step 6: Check booking status (should be confirmed)
+GET {{baseUrl}}/api/bookings/BOOKING_ID_FROM_STEP_1
+Authorization: Bearer {{accessToken}}
+
+### Step 7: Check payment transactions
+GET {{baseUrl}}/api/bookings/BOOKING_ID_FROM_STEP_1/transactions
+Authorization: Bearer {{accessToken}}
