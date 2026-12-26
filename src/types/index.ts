@@ -1,6 +1,9 @@
 import { Request } from 'express';
 import { UserRole } from '@prisma/client';
 
+// Re-export Prisma enums for convenience
+export { UserRole } from '@prisma/client';
+
 // Extend Express Request type for authenticated requests
 export interface AuthRequest extends Request {
     user?: {
@@ -29,12 +32,6 @@ export interface PaginatedResponse<T = any> {
         total: number;
         totalPages: number;
     };
-}
-
-// Common enums
-export enum UserRole {
-    TRAVELER = 'traveler',
-    ADMIN = 'admin',
 }
 
 export enum BookingType {

@@ -197,7 +197,7 @@ export class BlogController {
     }
 }
 
-function generateMockContent(destination: string, topics: string[]): string {
+function generateMockContent(destination: string, _topics: string[]): string {
     return `
 # Menjelajahi Keindahan ${destination}
 

@@ -230,7 +230,6 @@ export class TourPlanService {
         }
 
         const oldIndex = activity.orderIndex;
-        const activities = activity.day.activities;
 
         if (oldIndex === newOrderIndex) {
             return { message: 'No change needed' };

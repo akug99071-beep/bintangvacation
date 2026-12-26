@@ -119,7 +119,7 @@ class TransportController {
     async bookTransport(req: Request, res: Response, next: NextFunction) {
         try {
             const { id } = req.params;
-            const userId = req.user!.id;
+            const userId = req.user!.userId;
             const {
                 startDate,
                 endDate,

@@ -249,7 +249,7 @@ class ActivityService {
     endTime?: string;
     notes?: string;
   }) {
-    const { userId, tourPlanId, daySlotId, activityId, startTime, endTime, notes } = data;
+    const { userId, tourPlanId, daySlotId, activityId, startTime, notes } = data;
 
     // Verify tour plan ownership
     const tourPlan = await prisma.tourPlan.findUnique({
@@ -265,7 +265,7 @@ class ActivityService {
     }
 
     // Verify day slot belongs to tour plan
-    const daySlot = await prisma.tourPlanDaySlot.findUnique({
+    const daySlot = await prisma.tourPlanDay.findUnique({
       where: { id: daySlotId },
     });
 

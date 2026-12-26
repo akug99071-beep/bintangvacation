@@ -44,9 +44,9 @@ export class ConflictError extends AppError {
 
 export const errorHandler = (
     err: Error,
-    req: Request,
+    _req: Request,
     res: Response,
-    next: NextFunction
+    _next: NextFunction
 ): void => {
     if (err instanceof AppError) {
         res.status(err.statusCode).json({
@@ -73,8 +73,8 @@ export const errorHandler = (
 
 export const notFoundHandler = (
     req: Request,
-    res: Response,
-    next: NextFunction
+    _res: Response,
+    _next: NextFunction
 ): void => {
     throw new NotFoundError(`Route ${req.method} ${req.path} not found`);
 };

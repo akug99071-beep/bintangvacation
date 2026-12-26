@@ -1,10 +1,9 @@
 import rateLimit from 'express-rate-limit';
-import config from '../config/env';
 
 // General API rate limiter
 export const apiLimiter = rateLimit({
-    windowMs: config.RATE_LIMIT_WINDOW_MS, // 15 minutes by default
-    max: config.RATE_LIMIT_MAX_REQUESTS, // 100 requests by default
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 100, // 100 requests
     message: {
         success: false,
         error: 'Too many requests from this IP, please try again later.',

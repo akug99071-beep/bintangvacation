@@ -91,15 +91,16 @@ class ActivityController {
      * Search activities
      * GET /api/activities/search
      */
-    async searchActivities(req: Request, res: Response, next: NextFunction) {
+    async searchActivities(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
             const { q, destination, category } = req.query;
 
             if (!q) {
-                return res.status(400).json({
+                res.status(400).json({
                     success: false,
                     message: 'Search query parameter "q" is required',
                 });
+                return;
             }
 
             const result = await activityService.searchActivities(q as string, {
@@ -123,7 +124,7 @@ class ActivityController {
     async addToTourPlan(req: Request, res: Response, next: NextFunction) {
         try {
             const { id } = req.params;
-            const userId = req.user!.id;
+            const userId = req.user!.userId;
             const { tourPlanId, daySlotId, startTime, endTime, notes } = req.body;
 
             const result = await activityService.addActivityToTourPlan({

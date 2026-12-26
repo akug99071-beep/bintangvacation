@@ -5,7 +5,7 @@ import { UserRole } from '@prisma/client';
 
 export const authenticateToken = async (
     req: Request,
-    res: Response,
+    _res: Response,
     next: NextFunction
 ): Promise<void> => {
     try {
@@ -27,7 +27,7 @@ export const authenticateToken = async (
 
 export const requireAdmin = (
     req: Request,
-    res: Response,
+    _res: Response,
     next: NextFunction
 ): void => {
     if (!req.user) {
@@ -43,7 +43,7 @@ export const requireAdmin = (
 
 export const requireTraveler = (
     req: Request,
-    res: Response,
+    _res: Response,
     next: NextFunction
 ): void => {
     if (!req.user) {

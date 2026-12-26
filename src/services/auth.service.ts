@@ -164,14 +164,14 @@ export class AuthService {
     // Generate access token
     generateAccessToken(payload: TokenPayload): string {
         return jwt.sign(payload, env.JWT_SECRET, {
-            expiresIn: env.JWT_EXPIRES_IN,
+            expiresIn: '8h', // hardcode string yang valid
         });
     }
 
     // Generate refresh token
     generateRefreshToken(payload: TokenPayload): string {
         return jwt.sign(payload, env.JWT_REFRESH_SECRET, {
-            expiresIn: env.JWT_REFRESH_EXPIRES_IN,
+            expiresIn: '7d', // hardcode string yang valid
         });
     }
 
@@ -209,6 +209,7 @@ export class AuthService {
         // Generate new access token
         const accessToken = this.generateAccessToken({
             userId: user.id,
+            id: user.id,
             email: user.email,
             role: user.role,
         });

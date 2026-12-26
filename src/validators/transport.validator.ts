@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { VehicleType, PricingModel } from '@prisma/client';
+import { VehicleType } from '@prisma/client';
 
 // Query validators
 export const listTransportsQuerySchema = z.object({

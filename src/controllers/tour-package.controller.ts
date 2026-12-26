@@ -5,12 +5,12 @@ import { GetTourPackagesQuery } from '../validators/tour-package.validator';
 export class TourPackageController {
     // GET /api/tour-packages
     async getTourPackages(
-        req: Request<{}, {}, {}, GetTourPackagesQuery>,
+        req: Request,
         res: Response,
         next: NextFunction
     ): Promise<void> {
         try {
-            const result = await tourPackageService.getTourPackages(req.query);
+            const result = await tourPackageService.getTourPackages(req.query as unknown as GetTourPackagesQuery);
 
             // Check if no results
             if (result.packages.length === 0) {

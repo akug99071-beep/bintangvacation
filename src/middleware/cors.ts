@@ -1,5 +1,5 @@
 import cors from 'cors';
-import config from '../config/env';
+import { env } from '../config/env';
 
 // CORS configuration
 const corsOptions: cors.CorsOptions = {
@@ -11,7 +11,7 @@ const corsOptions: cors.CorsOptions = {
 
         // Allow frontend URL
         const allowedOrigins = [
-            config.FRONTEND_URL,
+            env.APP_URL,
             'http://localhost:3000',
             'http://localhost:5173',
             'http://localhost:5174',
