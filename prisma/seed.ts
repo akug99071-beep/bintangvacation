@@ -498,35 +498,25 @@ async function main() {
     console.log(`  - Yogyakarta: 5 activities`);
     console.log(`  - Raja Ampat: 4 activities`);
 
-    // Create users with bcrypt
+    // Create sample users (optional - admin should be created via db:seed:admin script)
     const bcrypt = await import('bcryptjs');
-    const adminPasswordHash = await bcrypt.hash('admin123', 10);
 
-    const adminUser = await prisma.user.create({
-        data: {
-            email: 'admin@bintangvacation.com',
-            passwordHash: adminPasswordHash,
-            fullName: 'Admin Bintang Vacation',
-            phone: '081234567890',
-            role: 'admin',
-            isVerified: true,
-        },
-    });
-
+    // Only create test traveler user
     const testUser = await prisma.user.create({
         data: {
-            email: 'user@example.com',
-            passwordHash: await bcrypt.hash('user123', 10),
-            fullName: 'Test User',
-            phone: '081987654321',
+            email: 'traveler@example.com',
+            passwordHash: await bcrypt.hash('test123', 10),
+            fullName: 'Test Traveler',
+            phone: '+628123456789',
             role: 'traveler',
             isVerified: true,
         },
     });
 
-    console.log('\n✅ Created users:');
-    console.log(`  - Admin: admin@bintangvacation.com (password: admin123)`);
-    console.log(`  - User: user@example.com (password: user123)`);
+    console.log('\n✅ Created test user:');
+    console.log(`  - Traveler: traveler@example.com (password: test123)`);
+    console.log('\n⚠️  To create admin user, run: npm run db:seed:admin');
+    console.log('   (Requires ADMIN_EMAIL and ADMIN_PASSWORD environment variables)');
 
     console.log('\n🌱 Seeding completed!');
 }

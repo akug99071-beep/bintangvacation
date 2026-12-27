@@ -12,6 +12,7 @@
     "prisma:studio": "prisma studio",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
+    "db:seed:admin": "tsx scripts/seed-admin.ts",
     "check": "powershell -ExecutionPolicy Bypass -File scripts/check-services.ps1",
     "setup:db": "powershell -ExecutionPolicy Bypass -File scripts/setup-db.ps1",
     "quick-start": "powershell -ExecutionPolicy Bypass -File scripts/quick-start.ps1"

@@ -1,6 +1,6 @@
 import prisma from '../config/database';
 import { NotFoundError } from '../middleware/errorHandler';
-import { Prisma, PackageStatus } from '@prisma/client';
+import { Prisma, PackageStatus, FacilityType } from '@prisma/client';
 
 interface GetPackagesFilters {
     destination?: string;
@@ -10,6 +10,35 @@ interface GetPackagesFilters {
     maxDuration?: number;
     page?: number;
     limit?: number;
+}
+
+interface CreateTourPackageData {
+    title: string;
+    description: string;
+    destination: string;
+    durationDays: number;
+    price: number;
+    capacity: number;
+    photoUrls?: string[];
+    facilities?: Array<{
+        type: FacilityType;
+        description: string;
+    }>;
+}
+
+interface UpdateTourPackageData {
+    title?: string;
+    description?: string;
+    destination?: string;
+    durationDays?: number;
+    price?: number;
+    capacity?: number;
+    status?: PackageStatus;
+    photoUrls?: string[];
+    facilities?: Array<{
+        type: FacilityType;
+        description: string;
+    }>;
 }
 
 export class TourPackageService {
@@ -217,7 +246,7 @@ export class TourPackageService {
                 packageId,
                 travelDate,
                 status: {
-                    in: ['confirmed', 'completed'],
+                    in: ['pending_payment', 'confirmed', 'completed'],
                 },
             },
             select: {
@@ -236,6 +265,174 @@ export class TourPackageService {
             available: availableSlots >= requestedParticipants,
             availableSlots: Math.max(0, availableSlots),
         };
+    }
+
+    // Create new tour package (admin only)
+    async createTourPackage(data: CreateTourPackageData) {
+        const tourPackage = await prisma.tourPackage.create({
+            data: {
+                title: data.title,
+                description: data.description,
+                destination: data.destination,
+                durationDays: data.durationDays,
+                price: data.price,
+                capacity: data.capacity,
+                status: PackageStatus.inactive,
+                photos: data.photoUrls
+                    ? {
+                        create: data.photoUrls.map((url, index) => ({
+                            photoUrl: url,
+                            displayOrder: index,
+                        })),
+                    }
+                    : undefined,
+                facilities: data.facilities
+                    ? {
+                        create: data.facilities.map((facility) => ({
+                            facilityType: facility.type,
+                            description: facility.description,
+                        })),
+                    }
+                    : undefined,
+            },
+            include: {
+                photos: {
+                    orderBy: { displayOrder: 'asc' },
+                },
+                facilities: true,
+            },
+        });
+
+        return {
+            id: tourPackage.id,
+            title: tourPackage.title,
+            description: tourPackage.description,
+            destination: tourPackage.destination,
+            durationDays: tourPackage.durationDays,
+            price: tourPackage.price.toNumber(),
+            capacity: tourPackage.capacity,
+            status: tourPackage.status,
+            photos: tourPackage.photos,
+            facilities: tourPackage.facilities,
+            publishedAt: tourPackage.publishedAt,
+            createdAt: tourPackage.createdAt,
+        };
+    }
+
+    // Update tour package (admin only)
+    async updateTourPackage(id: string, data: UpdateTourPackageData) {
+        // Check if package exists
+        const existing = await prisma.tourPackage.findUnique({
+            where: { id },
+        });
+
+        if (!existing) {
+            throw new NotFoundError('Tour package not found');
+        }
+
+        // Prepare update data
+        const updateData: Prisma.TourPackageUpdateInput = {};
+
+        if (data.title !== undefined) updateData.title = data.title;
+        if (data.description !== undefined)
+            updateData.description = data.description;
+        if (data.destination !== undefined)
+            updateData.destination = data.destination;
+        if (data.durationDays !== undefined)
+            updateData.durationDays = data.durationDays;
+        if (data.price !== undefined) updateData.price = data.price;
+        if (data.capacity !== undefined) updateData.capacity = data.capacity;
+        if (data.status !== undefined) {
+            updateData.status = data.status;
+            // Auto-publish when status changed to active
+            if (data.status === PackageStatus.active && !existing.publishedAt) {
+                updateData.publishedAt = new Date();
+            }
+        }
+
+        // Handle photos update
+        if (data.photoUrls !== undefined) {
+            updateData.photos = {
+                deleteMany: {},
+                create: data.photoUrls.map((url, index) => ({
+                    photoUrl: url,
+                    displayOrder: index,
+                })),
+            };
+        }
+
+        // Handle facilities update
+        if (data.facilities !== undefined) {
+            updateData.facilities = {
+                deleteMany: {},
+                create: data.facilities.map((facility) => ({
+                    facilityType: facility.type,
+                    description: facility.description,
+                })),
+            };
+        }
+
+        const tourPackage = await prisma.tourPackage.update({
+            where: { id },
+            data: updateData,
+            include: {
+                photos: {
+                    orderBy: { displayOrder: 'asc' },
+                },
+                facilities: true,
+            },
+        });
+
+        return {
+            id: tourPackage.id,
+            title: tourPackage.title,
+            description: tourPackage.description,
+            destination: tourPackage.destination,
+            durationDays: tourPackage.durationDays,
+            price: tourPackage.price.toNumber(),
+            capacity: tourPackage.capacity,
+            status: tourPackage.status,
+            photos: tourPackage.photos,
+            facilities: tourPackage.facilities,
+            publishedAt: tourPackage.publishedAt,
+            createdAt: tourPackage.createdAt,
+            updatedAt: tourPackage.updatedAt,
+        };
+    }
+
+    // Delete tour package (admin only)
+    async deleteTourPackage(id: string) {
+        // Check if package exists
+        const existing = await prisma.tourPackage.findUnique({
+            where: { id },
+            include: {
+                bookings: {
+                    where: {
+                        status: {
+                            in: ['pending_payment', 'confirmed'],
+                        },
+                    },
+                },
+            },
+        });
+
+        if (!existing) {
+            throw new NotFoundError('Tour package not found');
+        }
+
+        // Prevent deletion if there are active bookings
+        if (existing.bookings.length > 0) {
+            throw new Error(
+                'Cannot delete tour package with active bookings. Cancel or complete all bookings first.'
+            );
+        }
+
+        // Delete package (cascade deletes photos and facilities)
+        await prisma.tourPackage.delete({
+            where: { id },
+        });
+
+        return { success: true, message: 'Tour package deleted successfully' };
     }
 }
 

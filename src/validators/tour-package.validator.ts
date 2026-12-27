@@ -27,3 +27,35 @@ export const getTourPackagesSchema = z.object({
 );
 
 export type GetTourPackagesQuery = z.infer<typeof getTourPackagesSchema>;
+
+export const createTourPackageSchema = z.object({
+    title: z.string().min(1).max(200),
+    description: z.string().min(1),
+    destination: z.string().min(1).max(100),
+    durationDays: z.number().int().min(1),
+    price: z.number().min(0),
+    capacity: z.number().int().min(1),
+    photoUrls: z.array(z.string().url()).optional(),
+    facilities: z.array(z.object({
+        type: z.enum(['hotel', 'attraction_ticket', 'meal', 'tour_guide', 'insurance', 'other']),
+        description: z.string().min(1),
+    })).optional(),
+});
+
+export const updateTourPackageSchema = z.object({
+    title: z.string().min(1).max(200).optional(),
+    description: z.string().min(1).optional(),
+    destination: z.string().min(1).max(100).optional(),
+    durationDays: z.number().int().min(1).optional(),
+    price: z.number().min(0).optional(),
+    capacity: z.number().int().min(1).optional(),
+    status: z.enum(['active', 'inactive']).optional(),
+    photoUrls: z.array(z.string().url()).optional(),
+    facilities: z.array(z.object({
+        type: z.enum(['hotel', 'attraction_ticket', 'meal', 'tour_guide', 'insurance', 'other']),
+        description: z.string().min(1),
+    })).optional(),
+});
+
+export type CreateTourPackageInput = z.infer<typeof createTourPackageSchema>;
+export type UpdateTourPackageInput = z.infer<typeof updateTourPackageSchema>;
