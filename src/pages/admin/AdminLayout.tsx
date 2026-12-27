@@ -1,6 +1,17 @@
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 
+// Helper to decode JWT payload
+function decodeToken(token: string): { role?: string } | null {
+  try {
+    const payload = token.split('.')[1];
+    const decoded = JSON.parse(atob(payload));
+    return decoded;
+  } catch {
+    return null;
+  }
+}
+
 export default function AdminLayout() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -10,9 +21,17 @@ export default function AdminLayout() {
     // Check if user is admin
     const token = localStorage.getItem('accessToken');
     if (!token) {
-      navigate('/login');
+      navigate('/login', { replace: true });
+      return;
     }
-    // TODO: Verify admin role from token
+
+    // Verify admin role from token
+    const payload = decodeToken(token);
+    if (!payload || payload.role !== 'admin') {
+      alert('Access denied. Admin role required.');
+      navigate('/', { replace: true });
+      return;
+    }
   }, [navigate]);
 
   const handleLogout = () => {
@@ -84,8 +103,8 @@ export default function AdminLayout() {
                 key={item.path}
                 to={item.path}
                 className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${isActive
-                    ? 'font-semibold'
-                    : 'hover:bg-opacity-5'
+                  ? 'font-semibold'
+                  : 'hover:bg-opacity-5'
                   }`}
                 style={
                   isActive
