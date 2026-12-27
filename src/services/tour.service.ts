@@ -1,21 +1,21 @@
 import axios from '../lib/axios';
-import type { Tour } from '../types';
+import type { TourPackage, TourPackageListResponse } from '../types';
 
 class TourService {
-  async getTours(): Promise<Tour[]> {
+  async getTours(): Promise<TourPackage[]> {
     try {
-      const response = await axios.get('/tour-packages');
+      const response = await axios.get<{ success: boolean; data: TourPackageListResponse }>('/tour-packages');
       // Backend returns { success, data: { packages: [], pagination: {} } }
-      return response.data.data?.packages || response.data.data || [];
+      return response.data.data?.packages || [];
     } catch (error) {
       console.error('Error fetching tours:', error);
       return [];
     }
   }
 
-  async getTourById(id: string): Promise<Tour | null> {
+  async getTourById(id: string): Promise<TourPackage | null> {
     try {
-      const response = await axios.get(`/tour-packages/${id}`);
+      const response = await axios.get<{ success: boolean; data: TourPackage }>(`/tour-packages/${id}`);
       return response.data.data;
     } catch (error) {
       console.error('Error fetching tour:', error);
@@ -23,17 +23,17 @@ class TourService {
     }
   }
 
-  async createTour(data: Partial<Tour>): Promise<Tour> {
+  async createTour(data: Partial<TourPackage>): Promise<TourPackage> {
     const token = localStorage.getItem('accessToken');
-    const response = await axios.post('/tour-packages', data, {
+    const response = await axios.post<{ success: boolean; data: TourPackage }>('/tour-packages', data, {
       headers: { Authorization: `Bearer ${token}` },
     });
     return response.data.data;
   }
 
-  async updateTour(id: string, data: Partial<Tour>): Promise<Tour> {
+  async updateTour(id: string, data: Partial<TourPackage>): Promise<TourPackage> {
     const token = localStorage.getItem('accessToken');
-    const response = await axios.put(`/tour-packages/${id}`, data, {
+    const response = await axios.put<{ success: boolean; data: TourPackage }>(`/tour-packages/${id}`, data, {
       headers: { Authorization: `Bearer ${token}` },
     });
     return response.data.data;
@@ -46,24 +46,24 @@ class TourService {
     });
   }
 
-  async getFeaturedTours(): Promise<Tour[]> {
+  async getFeaturedTours(): Promise<TourPackage[]> {
     try {
       // Backend doesn't have featured flag yet, return first few
-      const response = await axios.get('/tour-packages?limit=6');
-      return response.data.data?.packages || response.data.data || [];
+      const response = await axios.get<{ success: boolean; data: TourPackageListResponse }>('/tour-packages?limit=6');
+      return response.data.data?.packages || [];
     } catch (error) {
       console.error('Error fetching featured tours:', error);
       return [];
     }
   }
 
-  async getToursByCity(city: string): Promise<Tour[]> {
+  async getToursByDestination(destination: string): Promise<TourPackage[]> {
     try {
-      // Backend uses 'destination' param, not 'city'
-      const response = await axios.get(`/tour-packages?destination=${city}`);
-      return response.data.data?.packages || response.data.data || [];
+      // Backend uses 'destination' param
+      const response = await axios.get<{ success: boolean; data: TourPackageListResponse }>(`/tour-packages?destination=${destination}`);
+      return response.data.data?.packages || [];
     } catch (error) {
-      console.error('Error fetching tours by city:', error);
+      console.error('Error fetching tours by destination:', error);
       return [];
     }
   }

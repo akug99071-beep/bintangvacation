@@ -2,6 +2,55 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Card from '../../components/ui/Card';
 import tourService from '../../services/tour.service';
+import type { PackageFacility } from '../../types';
+
+// Image compression utility
+const compressImage = (file: File, maxSizeKB: number = 500): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = (event) => {
+      const img = new Image();
+      img.src = event.target?.result as string;
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let width = img.width;
+        let height = img.height;
+
+        // Resize if too large
+        const maxDimension = 1200;
+        if (width > maxDimension || height > maxDimension) {
+          if (width > height) {
+            height = (height / width) * maxDimension;
+            width = maxDimension;
+          } else {
+            width = (width / height) * maxDimension;
+            height = maxDimension;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx?.drawImage(img, 0, 0, width, height);
+
+        // Compress with quality adjustment
+        let quality = 0.8;
+        let dataUrl = canvas.toDataURL('image/jpeg', quality);
+
+        // Reduce quality if still too large
+        while (dataUrl.length > maxSizeKB * 1024 * 1.37 && quality > 0.1) {
+          quality -= 0.1;
+          dataUrl = canvas.toDataURL('image/jpeg', quality);
+        }
+
+        resolve(dataUrl);
+      };
+      img.onerror = reject;
+    };
+    reader.onerror = reject;
+  });
+};
 
 export default function TourFormPage() {
   const navigate = useNavigate();
@@ -9,20 +58,18 @@ export default function TourFormPage() {
   const isEdit = !!id;
 
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [formData, setFormData] = useState({
     title: '',
-    city: 'bandung' as 'jakarta' | 'bandung' | 'yogyakarta' | 'malang',
-    duration: '',
-    price: 0,
-    pricePerPax: 0,
     description: '',
-    highlights: [''],
-    inclusions: [''],
-    exclusions: [''],
-    image: '',
-    featured: false,
-    minPax: 2,
-    maxPax: 10,
+    destination: '',
+    durationDays: 3,
+    price: 0,
+    capacity: 10,
+    status: 'inactive' as 'active' | 'inactive',
+    photoUrls: [] as string[],
+    photoUrlInput: '', // For manual URL input
+    facilities: [] as Array<{ type: PackageFacility['facilityType']; description: string }>,
   });
 
   useEffect(() => {
@@ -33,73 +80,166 @@ export default function TourFormPage() {
 
   const loadTour = async (tourId: string) => {
     try {
+      setLoading(true);
       const tour = await tourService.getTourById(tourId);
       if (tour) {
         setFormData({
           title: tour.title,
-          city: tour.city,
-          duration: tour.duration,
-          price: tour.price,
-          pricePerPax: tour.pricePerPax,
           description: tour.description,
-          highlights: tour.highlights,
-          inclusions: tour.inclusions,
-          exclusions: tour.exclusions,
-          image: tour.image,
-          featured: tour.featured,
-          minPax: tour.minPax,
-          maxPax: tour.maxPax,
+          destination: tour.destination,
+          durationDays: tour.durationDays,
+          price: tour.price,
+          capacity: tour.capacity,
+          status: tour.status,
+          photoUrls: tour.photos?.map(p => p.photoUrl) || [],
+          photoUrlInput: '',
+          facilities: tour.facilities?.map(f => ({ type: f.facilityType, description: f.description })) || [],
         });
       }
     } catch (error) {
       console.error('Error loading tour:', error);
-      alert('Gagal memuat data tour');
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-
-    try {
-      // Filter empty strings from arrays
-      const cleanData = {
-        ...formData,
-        highlights: formData.highlights.filter(h => h.trim()),
-        inclusions: formData.inclusions.filter(i => i.trim()),
-        exclusions: formData.exclusions.filter(e => e.trim()),
-      };
-
-      if (isEdit && id) {
-        await tourService.updateTour(id, cleanData);
-        alert('Tour berhasil diupdate!');
-      } else {
-        await tourService.createTour(cleanData);
-        alert('Tour berhasil dibuat!');
-      }
-      navigate('/admin/tours');
-    } catch (error) {
-      console.error('Error saving tour:', error);
-      alert('Gagal menyimpan tour');
+      alert('Gagal memuat data tour package');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleArrayChange = (field: 'highlights' | 'inclusions' | 'exclusions', index: number, value: string) => {
-    const newArray = [...formData[field]];
-    newArray[index] = value;
-    setFormData({ ...formData, [field]: newArray });
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    setUploading(true);
+    try {
+      const compressedUrls: string[] = [];
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+
+        // Validate file type
+        if (!file.type.startsWith('image/')) {
+          alert(`File ${file.name} bukan gambar`);
+          continue;
+        }
+
+        // Validate file size (max 5MB original)
+        if (file.size > 5 * 1024 * 1024) {
+          alert(`File ${file.name} terlalu besar (max 5MB)`);
+          continue;
+        }
+
+        // Compress image
+        const compressed = await compressImage(file, 500);
+        compressedUrls.push(compressed);
+      }
+
+      setFormData(prev => ({
+        ...prev,
+        photoUrls: [...prev.photoUrls, ...compressedUrls],
+      }));
+    } catch (error) {
+      console.error('Error uploading photos:', error);
+      alert('Gagal mengupload foto');
+    } finally {
+      setUploading(false);
+      // Reset input
+      e.target.value = '';
+    }
   };
 
-  const addArrayItem = (field: 'highlights' | 'inclusions' | 'exclusions') => {
-    setFormData({ ...formData, [field]: [...formData[field], ''] });
+  const handleAddPhotoUrl = () => {
+    if (!formData.photoUrlInput.trim()) return;
+
+    // Validate URL format
+    try {
+      new URL(formData.photoUrlInput);
+      setFormData(prev => ({
+        ...prev,
+        photoUrls: [...prev.photoUrls, prev.photoUrlInput.trim()],
+        photoUrlInput: '',
+      }));
+    } catch {
+      alert('URL tidak valid');
+    }
   };
 
-  const removeArrayItem = (field: 'highlights' | 'inclusions' | 'exclusions', index: number) => {
-    const newArray = formData[field].filter((_, i) => i !== index);
-    setFormData({ ...formData, [field]: newArray });
+  const handleRemovePhoto = (index: number) => {
+    setFormData(prev => ({
+      ...prev,
+      photoUrls: prev.photoUrls.filter((_, i) => i !== index),
+    }));
   };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    // Validation
+    if (formData.photoUrls.length === 0) {
+      alert('Minimal 1 foto harus diupload');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const payload = {
+        title: formData.title,
+        description: formData.description,
+        destination: formData.destination,
+        durationDays: formData.durationDays,
+        price: formData.price,
+        capacity: formData.capacity,
+        status: formData.status,
+        photoUrls: formData.photoUrls,
+        facilities: formData.facilities.filter(f => f.description.trim()).map(f => ({
+          type: f.type,
+          description: f.description,
+        })),
+      };
+
+      if (isEdit && id) {
+        await tourService.updateTour(id, payload as any);
+        alert('Tour package berhasil diupdate!');
+      } else {
+        await tourService.createTour(payload as any);
+        alert('Tour package berhasil dibuat!');
+      }
+      navigate('/admin/tours');
+    } catch (error: any) {
+      console.error('Error saving tour:', error);
+      const message = error.response?.data?.message || 'Gagal menyimpan tour package';
+      alert(message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleFacilityChange = (index: number, field: 'type' | 'description', value: string) => {
+    const newFacilities = [...formData.facilities];
+    newFacilities[index] = { ...newFacilities[index], [field]: value };
+    setFormData({ ...formData, facilities: newFacilities });
+  };
+
+  const addFacility = () => {
+    setFormData({
+      ...formData,
+      facilities: [...formData.facilities, { type: 'hotel', description: '' }],
+    });
+  };
+
+  const removeFacility = (index: number) => {
+    setFormData({
+      ...formData,
+      facilities: formData.facilities.filter((_, i) => i !== index),
+    });
+  };
+
+  if (loading && isEdit) {
+    return (
+      <div className="text-center py-12">
+        <span className="material-symbols-outlined animate-spin text-5xl" style={{ color: '#C9A24D' }}>refresh</span>
+        <p className="text-body-lg mt-4" style={{ color: '#45464E' }}>Memuat data tour package...</p>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -125,7 +265,7 @@ export default function TourFormPage() {
               <div className="space-y-4">
                 <div>
                   <label className="block text-body-md font-semibold mb-2" style={{ color: '#1B1B1E' }}>
-                    Nama Tour <span style={{ color: '#BA1A1A' }}>*</span>
+                    Nama Tour Package <span style={{ color: '#BA1A1A' }}>*</span>
                   </label>
                   <input
                     type="text"
@@ -133,39 +273,39 @@ export default function TourFormPage() {
                     onChange={e => setFormData({ ...formData, title: e.target.value })}
                     className="input-field"
                     required
-                    placeholder="e.g. Paket Wisata Bandung 3H2M"
+                    maxLength={200}
+                    placeholder="e.g. Paket Wisata Bandung 3 Hari 2 Malam"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-body-md font-semibold mb-2" style={{ color: '#1B1B1E' }}>
-                      Kota <span style={{ color: '#BA1A1A' }}>*</span>
+                      Destinasi <span style={{ color: '#BA1A1A' }}>*</span>
                     </label>
-                    <select
-                      value={formData.city}
-                      onChange={e => setFormData({ ...formData, city: e.target.value as any })}
+                    <input
+                      type="text"
+                      value={formData.destination}
+                      onChange={e => setFormData({ ...formData, destination: e.target.value })}
                       className="input-field"
                       required
-                    >
-                      <option value="bandung">Bandung</option>
-                      <option value="yogyakarta">Yogyakarta</option>
-                      <option value="jakarta">Jakarta</option>
-                      <option value="malang">Malang</option>
-                    </select>
+                      maxLength={100}
+                      placeholder="e.g. Bandung"
+                    />
                   </div>
 
                   <div>
                     <label className="block text-body-md font-semibold mb-2" style={{ color: '#1B1B1E' }}>
-                      Durasi <span style={{ color: '#BA1A1A' }}>*</span>
+                      Durasi (Hari) <span style={{ color: '#BA1A1A' }}>*</span>
                     </label>
                     <input
-                      type="text"
-                      value={formData.duration}
-                      onChange={e => setFormData({ ...formData, duration: e.target.value })}
+                      type="number"
+                      value={formData.durationDays}
+                      onChange={e => setFormData({ ...formData, durationDays: Number(e.target.value) })}
                       className="input-field"
                       required
-                      placeholder="e.g. 3H2M"
+                      min="1"
+                      placeholder="3"
                     />
                   </div>
                 </div>
@@ -173,7 +313,7 @@ export default function TourFormPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-body-md font-semibold mb-2" style={{ color: '#1B1B1E' }}>
-                      Harga Total <span style={{ color: '#BA1A1A' }}>*</span>
+                      Harga (IDR) <span style={{ color: '#BA1A1A' }}>*</span>
                     </label>
                     <input
                       type="number"
@@ -181,49 +321,23 @@ export default function TourFormPage() {
                       onChange={e => setFormData({ ...formData, price: Number(e.target.value) })}
                       className="input-field"
                       required
+                      min="0"
                       placeholder="2500000"
                     />
                   </div>
 
                   <div>
                     <label className="block text-body-md font-semibold mb-2" style={{ color: '#1B1B1E' }}>
-                      Harga Per Pax <span style={{ color: '#BA1A1A' }}>*</span>
+                      Kapasitas (Pax) <span style={{ color: '#BA1A1A' }}>*</span>
                     </label>
                     <input
                       type="number"
-                      value={formData.pricePerPax}
-                      onChange={e => setFormData({ ...formData, pricePerPax: Number(e.target.value) })}
+                      value={formData.capacity}
+                      onChange={e => setFormData({ ...formData, capacity: Number(e.target.value) })}
                       className="input-field"
                       required
-                      placeholder="1250000"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-body-md font-semibold mb-2" style={{ color: '#1B1B1E' }}>
-                      Min Pax
-                    </label>
-                    <input
-                      type="number"
-                      value={formData.minPax}
-                      onChange={e => setFormData({ ...formData, minPax: Number(e.target.value) })}
-                      className="input-field"
                       min="1"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-body-md font-semibold mb-2" style={{ color: '#1B1B1E' }}>
-                      Max Pax
-                    </label>
-                    <input
-                      type="number"
-                      value={formData.maxPax}
-                      onChange={e => setFormData({ ...formData, maxPax: Number(e.target.value) })}
-                      className="input-field"
-                      min="1"
+                      placeholder="20"
                     />
                   </div>
                 </div>
@@ -241,88 +355,127 @@ export default function TourFormPage() {
                     placeholder="Deskripsi lengkap tentang paket tour..."
                   />
                 </div>
+              </div>
+            </Card>
 
-                <div>
-                  <label className="block text-body-md font-semibold mb-2" style={{ color: '#1B1B1E' }}>
-                    URL Gambar <span style={{ color: '#BA1A1A' }}>*</span>
+            {/* Photos */}
+            <Card>
+              <h2 className="font-headline text-xl font-semibold mb-6" style={{ color: '#0F224A' }}>
+                Foto Paket Tour <span style={{ color: '#BA1A1A' }}>*</span>
+              </h2>
+
+              {/* Upload Photos */}
+              <div className="mb-4">
+                <label className="block text-body-md font-semibold mb-2" style={{ color: '#1B1B1E' }}>
+                  Upload Foto (Primary)
+                </label>
+                <div className="flex items-center gap-3">
+                  <label className="btn-primary inline-flex items-center gap-2 cursor-pointer">
+                    <span className="material-symbols-outlined">upload</span>
+                    {uploading ? 'Mengupload...' : 'Upload Foto'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={handleFileUpload}
+                      className="hidden"
+                      disabled={uploading}
+                    />
                   </label>
-                  <input
-                    type="url"
-                    value={formData.image}
-                    onChange={e => setFormData({ ...formData, image: e.target.value })}
-                    className="input-field"
-                    required
-                    placeholder="https://example.com/image.jpg"
-                  />
-                  {formData.image && (
-                    <div className="mt-3">
-                      <img
-                        src={formData.image}
-                        alt="Preview"
-                        className="w-full h-48 object-cover rounded-lg"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).style.display = 'none';
-                        }}
-                      />
-                    </div>
-                  )}
+                  <span className="text-sm" style={{ color: '#79747E' }}>
+                    Max 5MB per foto, otomatis dikompres ke ~500KB
+                  </span>
                 </div>
               </div>
-            </Card>
 
-            {/* Highlights */}
-            <Card>
-              <h2 className="font-headline text-xl font-semibold mb-6" style={{ color: '#0F224A' }}>
-                Highlights
-              </h2>
-              <div className="space-y-3">
-                {formData.highlights.map((highlight, index) => (
-                  <div key={index} className="flex gap-2">
-                    <input
-                      type="text"
-                      value={highlight}
-                      onChange={e => handleArrayChange('highlights', index, e.target.value)}
-                      className="input-field flex-1"
-                      placeholder="e.g. Kunjungi Tangkuban Perahu"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => removeArrayItem('highlights', index)}
-                      className="p-2 rounded-lg hover:bg-opacity-5 hover:bg-black transition-colors"
-                    >
-                      <span className="material-symbols-outlined" style={{ color: '#BA1A1A' }}>delete</span>
-                    </button>
-                  </div>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => addArrayItem('highlights')}
-                  className="btn-secondary w-full inline-flex items-center justify-center gap-2"
-                >
-                  <span className="material-symbols-outlined">add</span>
-                  Add Highlight
-                </button>
+              {/* Manual URL Input */}
+              <div className="mb-4">
+                <label className="block text-body-md font-semibold mb-2" style={{ color: '#1B1B1E' }}>
+                  Atau Tambah dari URL (Optional)
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="url"
+                    value={formData.photoUrlInput}
+                    onChange={e => setFormData({ ...formData, photoUrlInput: e.target.value })}
+                    className="input-field flex-1"
+                    placeholder="https://example.com/image.jpg"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddPhotoUrl}
+                    className="btn-secondary px-4"
+                  >
+                    Add URL
+                  </button>
+                </div>
               </div>
+
+              {/* Photo Preview Grid */}
+              {formData.photoUrls.length > 0 && (
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  {formData.photoUrls.map((url, index) => (
+                    <div key={index} className="relative group">
+                      <img
+                        src={url}
+                        alt={`Photo ${index + 1}`}
+                        className="w-full h-48 object-cover rounded-lg"
+                      />
+                      <div className="absolute top-2 left-2 px-2 py-1 rounded text-xs font-semibold text-white" style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}>
+                        {index === 0 ? 'Main' : `#${index + 1}`}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleRemovePhoto(index)}
+                        className="absolute top-2 right-2 p-2 rounded-lg text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                        style={{ backgroundColor: '#BA1A1A' }}
+                      >
+                        <span className="material-symbols-outlined text-sm">delete</span>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {formData.photoUrls.length === 0 && (
+                <div className="text-center py-8 rounded-lg" style={{ backgroundColor: '#FFF9E5', border: '2px dashed #C9A24D' }}>
+                  <span className="material-symbols-outlined text-5xl mb-3" style={{ color: '#795900' }}>add_photo_alternate</span>
+                  <p className="text-body-md" style={{ color: '#5D4E00' }}>Belum ada foto</p>
+                  <p className="text-sm" style={{ color: '#795900' }}>Upload minimal 1 foto untuk paket tour</p>
+                </div>
+              )}
             </Card>
 
-            {/* Inclusions */}
+            {/* Facilities */}
             <Card>
               <h2 className="font-headline text-xl font-semibold mb-6" style={{ color: '#0F224A' }}>
-                Inclusions (Sudah Termasuk)
+                Fasilitas
               </h2>
               <div className="space-y-3">
-                {formData.inclusions.map((inclusion, index) => (
+                {formData.facilities.map((facility, index) => (
                   <div key={index} className="flex gap-2">
+                    <select
+                      value={facility.type}
+                      onChange={e => handleFacilityChange(index, 'type', e.target.value)}
+                      className="input-field w-48"
+                    >
+                      <option value="hotel">Hotel</option>
+                      <option value="attraction_ticket">Tiket Wisata</option>
+                      <option value="meal">Makan</option>
+                      <option value="tour_guide">Tour Guide</option>
+                      <option value="insurance">Asuransi</option>
+                      <option value="other">Lainnya</option>
+                    </select>
                     <input
                       type="text"
-                      value={inclusion}
-                      onChange={e => handleArrayChange('inclusions', index, e.target.value)}
+                      value={facility.description}
+                      onChange={e => handleFacilityChange(index, 'description', e.target.value)}
                       className="input-field flex-1"
-                      placeholder="e.g. Hotel 2 malam"
+                      placeholder="e.g. Hotel bintang 4 dengan sarapan"
                     />
                     <button
                       type="button"
-                      onClick={() => removeArrayItem('inclusions', index)}
+                      onClick={() => removeFacility(index)}
                       className="p-2 rounded-lg hover:bg-opacity-5 hover:bg-black transition-colors"
                     >
                       <span className="material-symbols-outlined" style={{ color: '#BA1A1A' }}>delete</span>
@@ -331,46 +484,11 @@ export default function TourFormPage() {
                 ))}
                 <button
                   type="button"
-                  onClick={() => addArrayItem('inclusions')}
+                  onClick={addFacility}
                   className="btn-secondary w-full inline-flex items-center justify-center gap-2"
                 >
                   <span className="material-symbols-outlined">add</span>
-                  Add Inclusion
-                </button>
-              </div>
-            </Card>
-
-            {/* Exclusions */}
-            <Card>
-              <h2 className="font-headline text-xl font-semibold mb-6" style={{ color: '#0F224A' }}>
-                Exclusions (Tidak Termasuk)
-              </h2>
-              <div className="space-y-3">
-                {formData.exclusions.map((exclusion, index) => (
-                  <div key={index} className="flex gap-2">
-                    <input
-                      type="text"
-                      value={exclusion}
-                      onChange={e => handleArrayChange('exclusions', index, e.target.value)}
-                      className="input-field flex-1"
-                      placeholder="e.g. Tiket pesawat"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => removeArrayItem('exclusions', index)}
-                      className="p-2 rounded-lg hover:bg-opacity-5 hover:bg-black transition-colors"
-                    >
-                      <span className="material-symbols-outlined" style={{ color: '#BA1A1A' }}>delete</span>
-                    </button>
-                  </div>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => addArrayItem('exclusions')}
-                  className="btn-secondary w-full inline-flex items-center justify-center gap-2"
-                >
-                  <span className="material-symbols-outlined">add</span>
-                  Add Exclusion
+                  Add Facility
                 </button>
               </div>
             </Card>
@@ -397,7 +515,7 @@ export default function TourFormPage() {
                   ) : (
                     <>
                       <span className="material-symbols-outlined">save</span>
-                      {isEdit ? 'Update Tour' : 'Create Tour'}
+                      {isEdit ? 'Update Package' : 'Create Package'}
                     </>
                   )}
                 </button>
@@ -412,23 +530,40 @@ export default function TourFormPage() {
               </div>
             </Card>
 
-            {/* Settings */}
+            {/* Status */}
             <Card>
               <h3 className="font-headline text-lg font-semibold mb-4" style={{ color: '#0F224A' }}>
-                Settings
+                Status
               </h3>
               <div className="space-y-3">
                 <label className="flex items-center gap-3 cursor-pointer">
                   <input
-                    type="checkbox"
-                    checked={formData.featured}
-                    onChange={e => setFormData({ ...formData, featured: e.target.checked })}
-                    className="w-5 h-5 rounded"
+                    type="radio"
+                    name="status"
+                    value="active"
+                    checked={formData.status === 'active'}
+                    onChange={e => setFormData({ ...formData, status: e.target.value as 'active' })}
+                    className="w-5 h-5"
                     style={{ accentColor: '#C9A24D' }}
                   />
                   <div>
-                    <p className="font-semibold" style={{ color: '#1B1B1E' }}>Featured Tour</p>
-                    <p className="text-sm" style={{ color: '#45464E' }}>Tampilkan di homepage</p>
+                    <p className="font-semibold" style={{ color: '#1B1B1E' }}>Active</p>
+                    <p className="text-sm" style={{ color: '#45464E' }}>Tampilkan di website publik</p>
+                  </div>
+                </label>
+                <label className="flex items-center gap-3 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="status"
+                    value="inactive"
+                    checked={formData.status === 'inactive'}
+                    onChange={e => setFormData({ ...formData, status: e.target.value as 'inactive' })}
+                    className="w-5 h-5"
+                    style={{ accentColor: '#C9A24D' }}
+                  />
+                  <div>
+                    <p className="font-semibold" style={{ color: '#1B1B1E' }}>Inactive</p>
+                    <p className="text-sm" style={{ color: '#45464E' }}>Draft / tidak ditampilkan</p>
                   </div>
                 </label>
               </div>
@@ -440,10 +575,14 @@ export default function TourFormPage() {
                 <div className="flex items-start gap-3">
                   <span className="material-symbols-outlined" style={{ color: '#795900' }}>info</span>
                   <div>
-                    <p className="text-sm font-semibold mb-1" style={{ color: '#261A00' }}>Tips</p>
-                    <p className="text-sm" style={{ color: '#5D4E00' }}>
-                      Pastikan semua field terisi dengan benar. Gunakan gambar berkualitas tinggi untuk hasil terbaik.
-                    </p>
+                    <p className="text-sm font-semibold mb-1" style={{ color: '#261A00' }}>Tips Upload Foto</p>
+                    <ul className="text-sm space-y-1" style={{ color: '#5D4E00' }}>
+                      <li>• Foto pertama = foto utama</li>
+                      <li>• Format: JPG, PNG, WEBP</li>
+                      <li>• Ukuran max: 5MB original</li>
+                      <li>• Auto-kompres ke ~500KB</li>
+                      <li>• Dimensi optimal: 1200px</li>
+                    </ul>
                   </div>
                 </div>
               </div>

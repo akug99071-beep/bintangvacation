@@ -17,7 +17,7 @@ export default function Footer() {
               <span className="font-headline text-title-lg">Bintang Vacation</span>
             </div>
             <p className="text-body-md leading-relaxed" style={{ color: '#DAE2FF', maxWidth: '400px' }}>
-              Jelajahi Jakarta, Bandung, Yogyakarta, dan Malang dengan paket wisata terpercaya,
+              Jelajahi Bandung, Yogyakarta, dan destinasi Indonesia lainnya dengan paket wisata terpercaya,
               itinerary rapi, dan harga transparan.
             </p>
           </div>
@@ -79,7 +79,7 @@ export default function Footer() {
               </li>
               <li className="flex items-start gap-2">
                 <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>location_on</span>
-                <span>Jakarta, Indonesia</span>
+                <span>Bandung, Indonesia</span>
               </li>
             </ul>
           </div>

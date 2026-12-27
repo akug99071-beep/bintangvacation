@@ -4,11 +4,11 @@ import Footer from '../components/layout/Footer';
 import TourCard from '../components/tour/TourCard';
 import FilterBar from '../components/tour/FilterBar';
 import tourService from '../services/tour.service';
-import type { Tour } from '../types';
+import type { TourPackage } from '../types';
 
 export default function TourListPage() {
-  const [tours, setTours] = useState<Tour[]>([]);
-  const [filteredTours, setFilteredTours] = useState<Tour[]>([]);
+  const [tours, setTours] = useState<TourPackage[]>([]);
+  const [filteredTours, setFilteredTours] = useState<TourPackage[]>([]);
   const [selectedCity, setSelectedCity] = useState('all');
   const [loading, setLoading] = useState(true);
 
@@ -37,7 +37,7 @@ export default function TourListPage() {
     if (selectedCity === 'all') {
       setFilteredTours(tours);
     } else {
-      setFilteredTours(tours.filter(tour => tour.city === selectedCity));
+      setFilteredTours(tours.filter(tour => tour.destination.toLowerCase().includes(selectedCity.toLowerCase())));
     }
   };
 

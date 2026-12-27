@@ -21,30 +21,49 @@ export interface ApiResponse<T> {
   error?: string;
 }
 
-// Tour / Package Types
-export interface Tour {
+// Tour Package Types (match backend TourPackage schema)
+export interface PackagePhoto {
   id: string;
-  title: string;
-  city: 'jakarta' | 'bandung' | 'yogyakarta' | 'malang';
-  duration: string; // "2H1M", "3H2M", "4H3M"
-  price: number;
-  pricePerPax: number;
-  description: string;
-  highlights: string[];
-  inclusions: string[];
-  exclusions: string[];
-  itinerary: ItineraryDay[];
-  image: string;
-  featured: boolean;
-  minPax: number;
-  maxPax: number;
+  photoUrl: string;
+  displayOrder: number;
 }
 
-export interface ItineraryDay {
-  day: number;
+export interface PackageFacility {
+  id: string;
+  facilityType: 'hotel' | 'attraction_ticket' | 'meal' | 'tour_guide' | 'insurance' | 'other';
+  description: string;
+}
+
+export interface TourPackage {
+  id: string;
   title: string;
-  activities: string[];
-  meals?: string[];
+  description: string;
+  destination: string;
+  durationDays: number;
+  price: number;
+  capacity: number;
+  status: 'active' | 'inactive';
+  publishedAt?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+  photos?: PackagePhoto[];
+  facilities?: PackageFacility[];
+  mainPhoto?: string | null; // For list view
+  availableSlots?: number;
+  isFullyBooked?: boolean;
+}
+
+// Alias for backward compatibility
+export type Tour = TourPackage;
+
+export interface TourPackageListResponse {
+  packages: TourPackage[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
 }
 
 // Blog Types
@@ -86,7 +105,7 @@ export interface BookingRequest {
 export interface BookingResponse {
   id: string;
   bookingCode: string;
-  tour: Tour;
+  tour: TourPackage;
   fullName: string;
   email: string;
   phone: string;

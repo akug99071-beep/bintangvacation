@@ -20,7 +20,7 @@ export default function HomePage() {
     try {
       const tours = await tourService.getTours();
       // Filter featured tours on client side for now
-      setFeaturedTours(tours.filter(t => t.featured).slice(0, 3));
+      setFeaturedTours(tours.filter(t => t.status === 'active').slice(0, 3));
     } catch (error) {
       console.error('Error loading featured tours:', error);
     } finally {

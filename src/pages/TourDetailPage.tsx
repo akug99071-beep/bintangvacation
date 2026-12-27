@@ -5,11 +5,11 @@ import Footer from '../components/layout/Footer';
 import Badge from '../components/ui/Badge';
 import Card from '../components/ui/Card';
 import tourService from '../services/tour.service';
-import type { Tour } from '../types';
+import type { TourPackage } from '../types';
 
 export default function TourDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const [tour, setTour] = useState<Tour | null>(null);
+  const [tour, setTour] = useState<TourPackage | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -66,17 +66,27 @@ export default function TourDetailPage() {
     );
   }
 
+  const mainPhoto = tour.photos?.[0]?.photoUrl || '';
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Navbar />
 
       {/* Hero Image */}
       <div className="h-80 md:h-96 overflow-hidden bg-surface-container">
-        <img
-          src={tour.image}
-          alt={tour.title}
-          className="w-full h-full object-cover"
-        />
+        {mainPhoto ? (
+          <img
+            src={mainPhoto}
+            alt={tour.title}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center" style={{ backgroundColor: '#EFEDF1' }}>
+            <span className="material-symbols-outlined" style={{ fontSize: '64px', color: '#79747E' }}>
+              luggage
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Content */}
@@ -90,20 +100,20 @@ export default function TourDetailPage() {
                 <div className="flex flex-wrap items-center gap-3 mb-4">
                   <Badge variant="secondary">
                     <span className="material-symbols-outlined text-sm mr-1">location_on</span>
-                    {tour.city}
+                    {tour.destination}
                   </Badge>
                   <Badge variant="default">
                     <span className="material-symbols-outlined text-sm mr-1">schedule</span>
-                    {tour.duration}
+                    {tour.durationDays} hari
                   </Badge>
-                  {tour.featured && (
+                  {tour.status === 'active' && (
                     <Badge variant="gold">
-                      <span className="material-symbols-outlined text-sm mr-1">star</span>
-                      Pilihan
+                      <span className="material-symbols-outlined text-sm mr-1">check_circle</span>
+                      Active
                     </Badge>
                   )}
                 </div>
-                <h1 className="font-headline text-4xl md:text-5xl font-bold mb-4" style={{ color: '#0F224A' }}>
+                <h1 className="font-headline text-display-sm mb-4" style={{ color: '#1B1B1E' }}>
                   {tour.title}
                 </h1>
                 <p className="text-body-lg leading-relaxed" style={{ color: '#45464E' }}>
@@ -111,143 +121,96 @@ export default function TourDetailPage() {
                 </p>
               </div>
 
-              {/* Highlights */}
-              <Card>
-                <div className="flex items-center gap-2 mb-4">
-                  <span className="material-symbols-outlined text-3xl" style={{ color: '#C9A24D' }}>auto_awesome</span>
-                  <h2 className="font-headline text-2xl font-semibold" style={{ color: '#0F224A' }}>Highlights</h2>
-                </div>
-                <ul className="space-y-3">
-                  {tour.highlights.map((highlight, index) => (
-                    <li key={index} className="flex items-start gap-3 text-body-md" style={{ color: '#1B1B1E' }}>
-                      <span className="material-symbols-outlined text-xl" style={{ color: '#C9A24D' }}>star</span>
-                      <span>{highlight}</span>
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-
-              {/* Itinerary */}
-              <Card>
-                <div className="flex items-center gap-2 mb-6">
-                  <span className="material-symbols-outlined text-3xl" style={{ color: '#C9A24D' }}>event</span>
-                  <h2 className="font-headline text-2xl font-semibold" style={{ color: '#0F224A' }}>Itinerary</h2>
-                </div>
-                <div className="space-y-6">
-                  {tour.itinerary.map((day) => (
-                    <div key={day.day} className="pl-4" style={{ borderLeft: '4px solid #C9A24D' }}>
-                      <h3 className="text-xl font-semibold mb-2" style={{ color: '#1B1B1E' }}>
-                        Hari {day.day}: {day.title}
-                      </h3>
-                      <ul className="space-y-2">
-                        {day.activities.map((activity, idx) => (
-                          <li key={idx} className="text-body-md flex items-start gap-2" style={{ color: '#45464E' }}>
-                            <span className="material-symbols-outlined text-sm mt-1" style={{ color: '#C9A24D' }}>circle</span>
-                            <span>{activity}</span>
-                          </li>
-                        ))}
-                      </ul>
-                      {day.meals && day.meals.length > 0 && (
-                        <p className="text-body-sm mt-3 flex items-center gap-1" style={{ color: '#45464E' }}>
-                          <span className="material-symbols-outlined text-sm">restaurant</span>
-                          Makan: {day.meals.join(', ')}
-                        </p>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </Card>
-
-              {/* Inclusions & Exclusions */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Photos Gallery */}
+              {tour.photos && tour.photos.length > 0 && (
                 <Card>
-                  <div className="flex items-center gap-2 mb-4">
-                    <span className="material-symbols-outlined text-2xl" style={{ color: '#0F224A' }}>check_circle</span>
-                    <h3 className="text-xl font-semibold" style={{ color: '#0F224A' }}>Sudah Termasuk</h3>
+                  <h2 className="font-headline text-title-lg mb-4" style={{ color: '#1B1B1E' }}>
+                    Galeri Foto
+                  </h2>
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    {tour.photos.map((photo) => (
+                      <img
+                        key={photo.id}
+                        src={photo.photoUrl}
+                        alt={tour.title}
+                        className="w-full h-48 object-cover rounded-lg"
+                      />
+                    ))}
                   </div>
+                </Card>
+              )}
+
+              {/* Facilities */}
+              {tour.facilities && tour.facilities.length > 0 && (
+                <Card>
+                  <h2 className="font-headline text-title-lg mb-4" style={{ color: '#1B1B1E' }}>
+                    Fasilitas
+                  </h2>
                   <ul className="space-y-3">
-                    {tour.inclusions.map((item, index) => (
-                      <li key={index} className="flex items-start gap-2 text-body-md" style={{ color: '#1B1B1E' }}>
-                        <span className="material-symbols-outlined text-lg" style={{ color: '#0F224A' }}>check</span>
-                        <span>{item}</span>
+                    {tour.facilities.map((facility) => (
+                      <li key={facility.id} className="flex items-start gap-3">
+                        <span className="material-symbols-outlined" style={{ color: '#C9A24D' }}>
+                          {facility.facilityType === 'hotel' ? 'hotel' :
+                            facility.facilityType === 'meal' ? 'restaurant' :
+                              facility.facilityType === 'tour_guide' ? 'person' :
+                                facility.facilityType === 'attraction_ticket' ? 'confirmation_number' :
+                                  facility.facilityType === 'insurance' ? 'shield' :
+                                    'check_circle'}
+                        </span>
+                        <div>
+                          <p className="font-semibold capitalize" style={{ color: '#1B1B1E' }}>
+                            {facility.facilityType.replace('_', ' ')}
+                          </p>
+                          <p className="text-body-md" style={{ color: '#45464E' }}>
+                            {facility.description}
+                          </p>
+                        </div>
                       </li>
                     ))}
                   </ul>
                 </Card>
-                <Card>
-                  <div className="flex items-center gap-2 mb-4">
-                    <span className="material-symbols-outlined text-2xl" style={{ color: '#BA1A1A' }}>cancel</span>
-                    <h3 className="text-xl font-semibold" style={{ color: '#BA1A1A' }}>Tidak Termasuk</h3>
-                  </div>
-                  <ul className="space-y-3">
-                    {tour.exclusions.map((item, index) => (
-                      <li key={index} className="flex items-start gap-2 text-body-md" style={{ color: '#1B1B1E' }}>
-                        <span className="material-symbols-outlined text-lg" style={{ color: '#BA1A1A' }}>close</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </Card>
-              </div>
+              )}
             </div>
 
-            {/* Sidebar - Booking Card */}
+            {/* Sidebar */}
             <div className="lg:col-span-1">
-              <div className="sticky top-20">
-                <Card className="border-2" style={{ borderColor: '#FFDF9F' }}>
-                  <div className="mb-6">
-                    <p className="text-body-md mb-2" style={{ color: '#45464E' }}>Harga mulai dari</p>
-                    <p className="text-4xl font-mono font-bold" style={{ color: '#795900' }}>
-                      {formatPrice(tour.pricePerPax)}
-                      <span className="text-base font-normal" style={{ color: '#45464E' }}> /pax</span>
+              <Card className="sticky top-24">
+                <div className="mb-6">
+                  <p className="text-body-md mb-2" style={{ color: '#45464E' }}>
+                    Harga Paket
+                  </p>
+                  <p className="font-mono text-display-sm font-bold" style={{ color: '#795900' }}>
+                    {formatPrice(tour.price)}
+                  </p>
+                  <p className="text-body-sm mt-2" style={{ color: '#79747E' }}>
+                    Kapasitas: {tour.capacity} pax
+                  </p>
+                  {tour.availableSlots !== undefined && (
+                    <p className="text-body-sm" style={{ color: tour.availableSlots > 0 ? '#2A7221' : '#BA1A1A' }}>
+                      Sisa slot: {tour.availableSlots}
                     </p>
-                    <p className="text-body-sm mt-1" style={{ color: '#45464E' }}>
-                      Min. {tour.minPax} orang, Max. {tour.maxPax} orang
-                    </p>
-                  </div>
+                  )}
+                </div>
 
-                  <div className="space-y-3">
-                    <Link to={`/booking/${tour.id}`} className="btn-gold w-full text-center block py-4 text-lg inline-flex items-center justify-center gap-2">
-                      <span className="material-symbols-outlined">confirmation_number</span>
-                      Pesan Sekarang
-                    </Link>
-                    <a
-                      href={`https://wa.me/6281234567890?text=Halo%2C%20saya%20ingin%20bertanya%20tentang%20paket%20${encodeURIComponent(tour.title)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-secondary w-full text-center block inline-flex items-center justify-center gap-2"
-                    >
-                      <span className="material-symbols-outlined">chat</span>
-                      Tanya via WhatsApp
-                    </a>
-                  </div>
+                <Link to={`/booking/${tour.id}`} className="btn-gold w-full text-center">
+                  Pesan Sekarang
+                </Link>
 
-                  <div className="mt-6 pt-6" style={{ borderTop: '1px solid #C5C6D0' }}>
-                    <div className="flex items-center gap-2 mb-3">
-                      <span className="material-symbols-outlined text-xl" style={{ color: '#0F224A' }}>info</span>
-                      <h4 className="text-base font-semibold" style={{ color: '#1B1B1E' }}>Info Penting</h4>
-                    </div>
-                    <ul className="space-y-2 text-body-sm" style={{ color: '#45464E' }}>
-                      <li className="flex items-start gap-2">
-                        <span className="material-symbols-outlined text-sm" style={{ color: '#0F224A' }}>check</span>
-                        Reschedule H-7 tanpa biaya
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="material-symbols-outlined text-sm" style={{ color: '#0F224A' }}>check</span>
-                        DP 30% untuk konfirmasi
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="material-symbols-outlined text-sm" style={{ color: '#0F224A' }}>check</span>
-                        Tour guide berpengalaman
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="material-symbols-outlined text-sm" style={{ color: '#0F224A' }}>check</span>
-                        Transportasi AC nyaman
-                      </li>
-                    </ul>
-                  </div>
-                </Card>
-              </div>
+                <div className="mt-6 pt-6" style={{ borderTop: '1px solid #C5C6D0' }}>
+                  <p className="text-body-sm mb-3" style={{ color: '#45464E' }}>
+                    Info lebih lanjut:
+                  </p>
+                  <a
+                    href="https://wa.me/6281234567890"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-secondary w-full inline-flex items-center justify-center gap-2"
+                  >
+                    <span className="material-symbols-outlined">chat</span>
+                    WhatsApp
+                  </a>
+                </div>
+              </Card>
             </div>
           </div>
         </div>

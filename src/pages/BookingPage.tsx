@@ -1,35 +1,33 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import Card from '../components/ui/Card';
 import tourService from '../services/tour.service';
-import type { Tour } from '../types';
+import type { TourPackage } from '../types';
 
 export default function BookingPage() {
-  const { tourId } = useParams<{ tourId: string }>();
-  const navigate = useNavigate();
-  const [tour, setTour] = useState<Tour | null>(null);
+  const { id } = useParams<{ id: string }>();
+  const [tour, setTour] = useState<TourPackage | null>(null);
   const [loading, setLoading] = useState(true);
-
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
     phone: '',
     startDate: '',
-    pax: 2,
+    pax: 1,
     notes: '',
   });
 
   useEffect(() => {
-    if (tourId) {
-      loadTour(tourId);
+    if (id) {
+      loadTour(id);
     }
-  }, [tourId]);
+  }, [id]);
 
-  const loadTour = async (id: string) => {
+  const loadTour = async (tourId: string) => {
     try {
-      const data = await tourService.getTourById(id);
+      const data = await tourService.getTourById(tourId);
       setTour(data);
     } catch (error) {
       console.error('Error loading tour:', error);
@@ -38,23 +36,9 @@ export default function BookingPage() {
     }
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (!tour) return;
-
-    // Calculate total price
-    const totalPrice = tour.pricePerPax * formData.pax;
-
-    // Create booking data for confirmation page
-    const bookingData = {
-      tour,
-      ...formData,
-      totalPrice,
-    };
-
-    // Navigate to confirmation page with booking data
-    navigate('/booking/confirm', { state: bookingData });
+    alert('Fitur booking sedang dalam pengembangan. Silakan hubungi WhatsApp untuk pemesanan.');
   };
 
   const formatPrice = (price: number) => {
@@ -65,191 +49,186 @@ export default function BookingPage() {
     }).format(price);
   };
 
-  if (loading) {
+  if (loading || !tour) {
     return (
       <div className="min-h-screen flex flex-col" style={{ backgroundColor: '#FBF8FD' }}>
         <Navbar />
         <div className="flex-grow flex items-center justify-center">
-          <p className="text-body-lg" style={{ color: '#45464E' }}>Memuat form booking...</p>
+          <p className="text-body-lg" style={{ color: '#45464E' }}>Memuat...</p>
         </div>
         <Footer />
       </div>
     );
   }
 
-  if (!tour) {
-    return (
-      <div className="min-h-screen flex flex-col" style={{ backgroundColor: '#FBF8FD' }}>
-        <Navbar />
-        <div className="flex-grow flex items-center justify-center">
-          <p className="text-body-lg" style={{ color: '#45464E' }}>Tour tidak ditemukan</p>
-        </div>
-        <Footer />
-      </div>
-    );
-  }
-
-  const totalPrice = tour.pricePerPax * formData.pax;
+  const totalPrice = tour.price * formData.pax;
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: '#FBF8FD' }}>
+    <div className="min-h-screen bg-background flex flex-col">
       <Navbar />
 
-      <section className="py-section flex-grow">
-        <div className="container-custom max-w-5xl">
-          <div className="flex items-center justify-center gap-3 mb-8">
-            <span className="material-symbols-outlined text-5xl" style={{ color: '#C9A24D' }}>confirmation_number</span>
-            <h1 className="text-display-lg text-center">Form Pemesanan</h1>
-          </div>
+      <section className="py-section">
+        <div className="container-custom max-w-4xl">
+          <h1 className="font-headline text-display-sm mb-8 text-center" style={{ color: '#1B1B1E' }}>
+            Form Pemesanan Tour
+          </h1>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Form */}
-            <div className="lg:col-span-2">
-              <Card>
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  {/* Nama Lengkap */}
-                  <div>
-                    <label className="block text-body-md font-semibold mb-2" style={{ color: '#1B1B1E' }}>
-                      Nama Lengkap <span style={{ color: '#BA1A1A' }}>*</span>
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.fullName}
-                      onChange={e => setFormData({ ...formData, fullName: e.target.value })}
-                      className="input-field"
-                      placeholder="Masukkan nama lengkap"
-                    />
+          <form onSubmit={handleSubmit}>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Form */}
+              <div className="lg:col-span-2 space-y-6">
+                <Card>
+                  <h2 className="font-headline text-title-lg mb-6" style={{ color: '#1B1B1E' }}>
+                    Informasi Pemesan
+                  </h2>
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-body-md font-semibold mb-2" style={{ color: '#1B1B1E' }}>
+                        Nama Lengkap <span style={{ color: '#BA1A1A' }}>*</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={formData.fullName}
+                        onChange={e => setFormData({ ...formData, fullName: e.target.value })}
+                        className="input-field"
+                        required
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-body-md font-semibold mb-2" style={{ color: '#1B1B1E' }}>
+                          Email <span style={{ color: '#BA1A1A' }}>*</span>
+                        </label>
+                        <input
+                          type="email"
+                          value={formData.email}
+                          onChange={e => setFormData({ ...formData, email: e.target.value })}
+                          className="input-field"
+                          required
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-body-md font-semibold mb-2" style={{ color: '#1B1B1E' }}>
+                          No. Telepon <span style={{ color: '#BA1A1A' }}>*</span>
+                        </label>
+                        <input
+                          type="tel"
+                          value={formData.phone}
+                          onChange={e => setFormData({ ...formData, phone: e.target.value })}
+                          className="input-field"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-body-md font-semibold mb-2" style={{ color: '#1B1B1E' }}>
+                          Tanggal Keberangkatan <span style={{ color: '#BA1A1A' }}>*</span>
+                        </label>
+                        <input
+                          type="date"
+                          value={formData.startDate}
+                          onChange={e => setFormData({ ...formData, startDate: e.target.value })}
+                          className="input-field"
+                          required
+                          min={new Date().toISOString().split('T')[0]}
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-body-md font-semibold mb-2" style={{ color: '#1B1B1E' }}>
+                          Jumlah Peserta <span style={{ color: '#BA1A1A' }}>*</span>
+                        </label>
+                        <input
+                          type="number"
+                          value={formData.pax}
+                          onChange={e => setFormData({ ...formData, pax: Number(e.target.value) })}
+                          className="input-field"
+                          required
+                          min={1}
+                          max={tour.capacity}
+                        />
+                        <p className="text-sm mt-1" style={{ color: '#79747E' }}>
+                          Max. {tour.capacity} orang
+                        </p>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-body-md font-semibold mb-2" style={{ color: '#1B1B1E' }}>
+                        Catatan Tambahan (Opsional)
+                      </label>
+                      <textarea
+                        value={formData.notes}
+                        onChange={e => setFormData({ ...formData, notes: e.target.value })}
+                        className="input-field"
+                        rows={4}
+                        placeholder="Permintaan khusus, alergi makanan, dll."
+                      />
+                    </div>
                   </div>
+                </Card>
+              </div>
 
-                  {/* Email */}
-                  <div>
-                    <label className="block text-body-md font-semibold mb-2" style={{ color: '#1B1B1E' }}>
-                      Email <span style={{ color: '#BA1A1A' }}>*</span>
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      value={formData.email}
-                      onChange={e => setFormData({ ...formData, email: e.target.value })}
-                      className="input-field"
-                      placeholder="nama@email.com"
-                    />
-                  </div>
-
-                  {/* Phone */}
-                  <div>
-                    <label className="block text-body-md font-semibold mb-2" style={{ color: '#1B1B1E' }}>
-                      No. WhatsApp <span style={{ color: '#BA1A1A' }}>*</span>
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      value={formData.phone}
-                      onChange={e => setFormData({ ...formData, phone: e.target.value })}
-                      className="input-field"
-                      placeholder="08123456789"
-                    />
-                  </div>
-
-                  {/* Start Date */}
-                  <div>
-                    <label className="block text-body-md font-semibold mb-2" style={{ color: '#1B1B1E' }}>
-                      Tanggal Mulai <span style={{ color: '#BA1A1A' }}>*</span>
-                    </label>
-                    <input
-                      type="date"
-                      required
-                      value={formData.startDate}
-                      onChange={e => setFormData({ ...formData, startDate: e.target.value })}
-                      className="input-field"
-                      min={new Date().toISOString().split('T')[0]}
-                    />
-                  </div>
-
-                  {/* Pax */}
-                  <div>
-                    <label className="block text-body-md font-semibold mb-2" style={{ color: '#1B1B1E' }}>
-                      Jumlah Peserta <span style={{ color: '#BA1A1A' }}>*</span>
-                    </label>
-                    <input
-                      type="number"
-                      required
-                      min={tour.minPax}
-                      max={tour.maxPax}
-                      value={formData.pax}
-                      onChange={e => setFormData({ ...formData, pax: parseInt(e.target.value) })}
-                      className="input-field"
-                    />
-                    <p className="text-body-sm mt-1" style={{ color: '#45464E' }}>
-                      Min. {tour.minPax} orang, Max. {tour.maxPax} orang
-                    </p>
-                  </div>
-
-                  {/* Notes */}
-                  <div>
-                    <label className="block text-body-md font-semibold mb-2" style={{ color: '#1B1B1E' }}>
-                      Catatan (Opsional)
-                    </label>
-                    <textarea
-                      rows={4}
-                      value={formData.notes}
-                      onChange={e => setFormData({ ...formData, notes: e.target.value })}
-                      className="input-field"
-                      placeholder="Permintaan khusus, alergi makanan, dll."
-                    />
-                  </div>
-
-                  {/* Submit */}
-                  <button type="submit" className="btn-gold w-full text-body-lg py-4">
-                    Lanjutkan ke Konfirmasi →
-                  </button>
-                </form>
-              </Card>
-            </div>
-
-            {/* Summary */}
-            <div className="lg:col-span-1">
-              <div className="sticky top-20">
-                <Card className="border-2 border-gold-container">
-                  <h3 className="text-title-md font-semibold text-primary mb-4">📋 Ringkasan Booking</h3>
+              {/* Summary */}
+              <div className="lg:col-span-1">
+                <Card className="sticky top-24">
+                  <h3 className="font-headline text-title-md mb-4" style={{ color: '#1B1B1E' }}>
+                    Ringkasan Pesanan
+                  </h3>
 
                   <div className="space-y-3 mb-6">
                     <div>
-                      <p className="text-body-sm text-on-surface-variant">Paket Tour</p>
-                      <p className="text-body-md font-semibold text-on-surface">{tour.title}</p>
+                      <p className="text-body-sm" style={{ color: '#79747E' }}>Paket Tour</p>
+                      <p className="text-body-md font-semibold" style={{ color: '#1B1B1E' }}>{tour.title}</p>
                     </div>
+
                     <div>
-                      <p className="text-body-sm text-on-surface-variant">Durasi</p>
-                      <p className="text-body-md font-semibold text-on-surface">{tour.duration}</p>
+                      <p className="text-body-sm" style={{ color: '#79747E' }}>Destinasi</p>
+                      <p className="text-body-md font-semibold" style={{ color: '#1B1B1E' }}>{tour.destination}</p>
                     </div>
+
                     <div>
-                      <p className="text-body-sm text-on-surface-variant">Harga per orang</p>
-                      <p className="text-body-md font-mono font-semibold text-gold">
-                        {formatPrice(tour.pricePerPax)}
+                      <p className="text-body-sm" style={{ color: '#79747E' }}>Durasi</p>
+                      <p className="text-body-md font-semibold" style={{ color: '#1B1B1E' }}>{tour.durationDays} hari</p>
+                    </div>
+
+                    <div>
+                      <p className="text-body-sm" style={{ color: '#79747E' }}>Harga per paket</p>
+                      <p className="text-body-md font-semibold" style={{ color: '#1B1B1E' }}>
+                        {formatPrice(tour.price)}
                       </p>
                     </div>
+
                     <div>
-                      <p className="text-body-sm text-on-surface-variant">Jumlah peserta</p>
-                      <p className="text-body-md font-semibold text-on-surface">{formData.pax} orang</p>
+                      <p className="text-body-sm" style={{ color: '#79747E' }}>Jumlah Peserta</p>
+                      <p className="text-body-md font-semibold" style={{ color: '#1B1B1E' }}>{formData.pax} orang</p>
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-outline-variant">
-                    <div className="flex justify-between items-center">
-                      <p className="text-title-md font-semibold text-on-surface">Total</p>
-                      <p className="text-title-lg font-mono font-bold text-gold">
-                        {formatPrice(totalPrice)}
-                      </p>
-                    </div>
-                    <p className="text-body-sm text-on-surface-variant mt-2">
-                      * Harga sudah termasuk pajak & biaya admin
+                  <div className="pt-4 mb-6" style={{ borderTop: '2px solid #C5C6D0' }}>
+                    <p className="text-body-md mb-2" style={{ color: '#45464E' }}>Total Pembayaran</p>
+                    <p className="font-mono text-display-sm font-bold" style={{ color: '#795900' }}>
+                      {formatPrice(totalPrice)}
+                    </p>
+                  </div>
+
+                  <button type="submit" className="btn-gold w-full">
+                    Lanjutkan Pemesanan
+                  </button>
+
+                  <div className="mt-4 p-4 rounded-lg" style={{ backgroundColor: '#FFF9E5' }}>
+                    <p className="text-sm" style={{ color: '#5D4E00' }}>
+                      <strong>Note:</strong> Fitur booking online sedang dalam pengembangan. Untuk sementara, silakan hubungi WhatsApp kami.
                     </p>
                   </div>
                 </Card>
               </div>
             </div>
-          </div>
+          </form>
         </div>
       </section>
 

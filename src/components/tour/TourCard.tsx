@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
-import type { Tour } from '../../types';
+import type { TourPackage } from '../../types';
 
 interface TourCardProps {
-  tour: Tour;
+  tour: TourPackage;
 }
 
 export default function TourCard({ tour }: TourCardProps) {
@@ -14,19 +14,23 @@ export default function TourCard({ tour }: TourCardProps) {
     }).format(price);
   };
 
-  // Capitalize city name
-  const cityName = tour.city.charAt(0).toUpperCase() + tour.city.slice(1);
-
-  // Create gradient placeholder if image is placeholder
-  const isPlaceholder = tour.image.includes('unsplash');
+  // Get main photo or first photo
+  const mainPhoto = tour.mainPhoto || tour.photos?.[0]?.photoUrl || '';
+  const hasPhoto = !!mainPhoto;
 
   return (
     <Link to={`/tours/${tour.id}`} className="block">
       <article className="card-interactive h-full flex flex-col">
         {/* Image */}
         <div className="relative h-48 w-full overflow-hidden">
-          {isPlaceholder ? (
-            // Gradient placeholder with city name
+          {hasPhoto ? (
+            <img
+              src={mainPhoto}
+              alt={tour.title}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            // Gradient placeholder
             <div
               className="w-full h-full flex items-center justify-center"
               style={{
@@ -40,48 +44,42 @@ export default function TourCard({ tour }: TourCardProps) {
                   display: 'block',
                   marginBottom: '8px'
                 }}>
-                  image
+                  luggage
                 </span>
                 <span className="text-xl font-semibold" style={{ color: '#FFFFFF' }}>
-                  {cityName}
+                  {tour.destination}
                 </span>
               </div>
             </div>
-          ) : (
-            <img
-              src={tour.image}
-              alt={tour.title}
-              className="w-full h-full object-cover"
-            />
           )}
 
           {/* Duration Badge */}
           <span className="badge-gold absolute top-3 right-3">
-            {tour.duration}
+            {tour.durationDays} hari
           </span>
 
-          {/* Featured Badge */}
-          {tour.featured && (
+          {/* Active Badge */}
+          {tour.status === 'active' && (
             <span className="badge-gold absolute top-3 left-3 flex items-center gap-1">
               <span className="material-symbols-outlined" style={{
                 fontSize: '16px',
                 fontVariationSettings: "'FILL' 1"
               }}>
-                star
+                check_circle
               </span>
-              <span>Pilihan</span>
+              <span>Active</span>
             </span>
           )}
         </div>
 
         {/* Content */}
         <div className="p-6 flex-1 flex flex-col">
-          {/* City Label */}
+          {/* Destination Label */}
           <span className="badge-secondary mb-3 w-fit">
             <span className="material-symbols-outlined" style={{ fontSize: '14px', marginRight: '4px' }}>
               location_on
             </span>
-            {cityName}
+            {tour.destination}
           </span>
 
           {/* Title */}
@@ -90,7 +88,7 @@ export default function TourCard({ tour }: TourCardProps) {
           </h3>
 
           {/* Description */}
-          <p className="text-body-md mb-4 flex-1" style={{ color: '#45464E' }}>
+          <p className="text-body-md mb-4 flex-1 line-clamp-3" style={{ color: '#45464E' }}>
             {tour.description}
           </p>
 
@@ -99,13 +97,13 @@ export default function TourCard({ tour }: TourCardProps) {
             style={{ borderTop: '1px solid #C5C6D0' }}>
             <div>
               <p className="text-xs mb-1" style={{ color: '#45464E' }}>
-                Mulai dari / pax
+                Harga paket
               </p>
               <p className="font-mono font-semibold" style={{
                 color: '#795900',
                 fontSize: '14px'
               }}>
-                {formatPrice(tour.pricePerPax)}
+                {formatPrice(tour.price)}
               </p>
             </div>
             <button className="btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '14px' }}>
